@@ -1,0 +1,30 @@
+{
+  "name": "pasarela-deone-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lambda del laboratorio de pasarela DEUNA",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "serverless offline",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "simular": "tsx ../scripts/simular-webhook.mts"
+  },
+  "dependencies": {
+    "mysql2": "^3.26.0",
+    "qrcode": "^1.5.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.164",
+    "@types/node": "^24.19.4",
+    "@types/qrcode": "^1.5.6",
+    "serverless-offline": "^14.8.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

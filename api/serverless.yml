@@ -1,0 +1,75 @@
+# Lambda del laboratorio DEUNA.
+# Local:  npm run dev  ->  http://localhost:3100  (sin prefijo de stage)
+service: pasarela-deone
+frameworkVersion: '4'
+
+# Además del .env de esta carpeta (si existe), carga ../.env, el de la raíz del laboratorio.
+useDotenv: ../
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: us-east-2
+  stage: ${opt:stage, 'dev'}
+  memorySize: 256
+  timeout: 20
+  environment:
+    DB_HOST: ${env:DB_HOST, '127.0.0.1'}
+    DB_PORT: ${env:DB_PORT, '3307'}
+    DB_USER: ${env:DB_USER}
+    DB_PASSWORD: ${env:DB_PASSWORD}
+    DEUNA_MODE: ${env:DEUNA_MODE, 'mock'}
+    DEUNA_API_URL: ${env:DEUNA_API_URL, 'https://apis-merchant.pdn.deunalab.com/sandbox/v1'}
+    DEUNA_API_KEY: ${env:DEUNA_API_KEY, ''}
+    DEUNA_API_SECRET: ${env:DEUNA_API_SECRET, ''}
+    DEUNA_POS: ${env:DEUNA_POS, ''}
+    DEUNA_FORMAT: ${env:DEUNA_FORMAT, '4'}
+    DEUNA_QR_FORMAT: ${env:DEUNA_QR_FORMAT, ''}
+    DEUNA_EXPIRED_MIN: ${env:DEUNA_EXPIRED_MIN, '10'}
+    DEUNA_TIMEOUT_MS: ${env:DEUNA_TIMEOUT_MS, '8000'}
+    POLL_DESPUES_S: ${env:POLL_DESPUES_S, '15'}
+    POLL_CADA_S: ${env:POLL_CADA_S, '10'}
+    WEBHOOK_HEADER: ${env:WEBHOOK_HEADER, 'x-celya-webhook'}
+    WEBHOOK_TOKEN: ${env:WEBHOOK_TOKEN, ''}
+
+build:
+  esbuild:
+    sourcemap:
+      type: linked
+      setNodeOptions: true
+
+functions:
+  consulta:
+    handler: src/handlers/consulta.handler
+    events:
+      - httpApi: { method: POST, path: /consulta }
+  crearOrden:
+    handler: src/handlers/ordenes.crear
+    events:
+      - httpApi: { method: POST, path: /ordenes }
+  verOrden:
+    handler: src/handlers/ordenes.ver
+    events:
+      - httpApi: { method: GET, path: '/ordenes/{ref}' }
+  verificarOrden:
+    handler: src/handlers/ordenes.verificar
+    events:
+      - httpApi: { method: POST, path: '/ordenes/{ref}/verificar' }
+  webhookDeuna:
+    handler: src/handlers/webhook.handler
+    events:
+      - httpApi: { method: POST, path: /webhook/deuna }
+  # Solo responde con DEUNA_MODE=mock: simula que el cliente pagó en la app DEUNA.
+  mockPagar:
+    handler: src/handlers/mock.pagar
+    events:
+      - httpApi: { method: POST, path: /mock/deuna/pagar }
+
+plugins:
+  - serverless-offline
+
+custom:
+  serverless-offline:
+    httpPort: 3100
+    lambdaPort: 3102
+    noPrependStageInUrl: true

@@ -1,0 +1,34 @@
+# MySQL del laboratorio. Lee DB_* del .env de esta carpeta.
+# Los scripts de db/init solo corren la primera vez (volumen vacío):
+# para recrear la BD con las semillas, usa scripts/reset-db.sh.
+name: pasarela-deone
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: pasarela-deone-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Falta DB_ROOT_PASSWORD en .env}
+      MYSQL_USER: ${DB_USER:?Falta DB_USER en .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+      TZ: America/Guayaquil
+    command:
+      # Hora de Ecuador en NOW()/CURDATE(), para no repetir el desfase UTC de lambda-recaudos.
+      - --default-time-zone=-05:00
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      # Solo en localhost; 3307 para no chocar con otro MySQL ni con el túnel 22001.
+      - "127.0.0.1:${DB_PORT:-3307}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  mysql-data:

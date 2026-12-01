@@ -1,0 +1,16 @@
+# Secretos (DEUNA y BD): solo se versiona .env.example
+.env
+.env.*
+!.env.example
+
+# Dependencias y builds
+node_modules/
+dist/
+.serverless/
+.esbuild/
+.angular/
+coverage/
+
+# Sistema
+.DS_Store
+*.log
