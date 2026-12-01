@@ -1,0 +1,41 @@
+<header class="anden">
+  <img class="marca-logo" src="logo-celya-blanco.svg" alt="Celya · Conectando sueños" width="102" height="32" />
+  <span class="sep" aria-hidden="true"></span><span class="canal">Pagar con DEUNA</span>
+  @if (cedulaVisible(); as ced) {
+    <span class="ced">Cédula <b>{{ ced }}</b><button type="button" (click)="cambiarDatos()">Cambiar</button></span>
+  }
+</header>
+
+<nav class="pasos" aria-label="Pasos del pago">
+  <ol>
+    @for (paso of pasos; track paso; let i = $index) {
+      <li
+        [class.hecho]="i + 1 < pasoActual()"
+        [class.actual]="i + 1 === pasoActual()"
+        [attr.aria-current]="i + 1 === pasoActual() ? 'step' : null"
+      >
+        <span class="pto"></span><span class="txt">{{ paso }}</span>
+      </li>
+    }
+  </ol>
+</nav>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer class="pie">© 2026 CELYA. Todos los derechos reservados</footer>
+
+<!-- Íconos del boceto (se usan con <svg class="i"><use href="#i-…"/></svg>) -->
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></symbol>
+  <symbol id="i-externo" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></symbol>
+  <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a1 1 0 0 1 1-1h10" /></symbol>
+  <symbol id="i-atras" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+  <symbol id="i-cel-abierto" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M11 18h2" /><rect x="9" y="10" width="6" height="4.5" rx="1" /><path d="M10.5 10V8.5a1.5 1.5 0 0 1 3-.5" /></symbol>
+  <symbol id="i-cel-libre" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M11 18h2M9.5 11l2 2 3.5-4" /></symbol>
+  <symbol id="i-cel-alerta" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M11 18h2M12 7v5M12 14.5h.01" /></symbol>
+</svg>

@@ -1,0 +1,95 @@
+<section class="portada tramo" aria-labelledby="t-cedula">
+  <div class="deco" aria-hidden="true">
+    <span class="anillo anillo-1"></span>
+    <span class="anillo anillo-2"></span>
+    <span class="anillo anillo-3"></span>
+    <svg class="ondas" viewBox="0 0 100 300" preserveAspectRatio="none">
+      <path d="M72 0 C96 32, 22 62, 46 102 S 92 172, 40 214 S 8 272, 62 300" fill="none" stroke="rgba(5,108,112,.13)" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+      <path d="M90 0 C60 42, 99 84, 76 124 S 18 192, 56 242 S 96 286, 82 300" fill="none" stroke="rgba(255,199,0,.55)" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+      <path d="M8 0 C30 40, 4 90, 22 140 S 2 230, 18 300" fill="none" stroke="rgba(5,108,112,.08)" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
+    </svg>
+  </div>
+
+  <div class="portada-inner">
+    <div class="portada-copy">
+      <h1 id="t-cedula" tabindex="-1">Pagos rápidos y <span class="destaque">100% seguros</span></h1>
+      <p class="sub">
+        Gestiona tus obligaciones con Celya de forma sencilla. Ingresa tu cédula y el IMEI de tu celular o el serial de tu
+        TV para continuar con tu pago en DEUNA.
+      </p>
+    </div>
+
+    <form class="panel form-card" novalidate (submit)="$event.preventDefault(); consultar(cedulaInput, serialInput)">
+      <div class="form-card-head">
+        <h2>Detalles del pago</h2>
+        <p>Completa los campos a continuación para consultar tu crédito.</p>
+      </div>
+
+      <div class="form-campos">
+        <div class="campo">
+          <label for="cedula">Cédula de ciudadanía</label>
+          <input
+            #cedulaInput
+            id="cedula"
+            name="cedula"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="10"
+            placeholder="Ej. 1712345678"
+            [value]="cedula()"
+            (input)="escribirCedula(cedulaInput)"
+            [attr.aria-invalid]="errorCedula() ? 'true' : null"
+            aria-describedby="cedula-error"
+          />
+          @if (errorCedula(); as msg) {
+            <p class="error" id="cedula-error" role="alert"><svg class="i"><use href="#i-alerta" /></svg><span>{{ msg }}</span></p>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="serial">IMEI Celulares / Serial TV</label>
+          <input
+            #serialInput
+            id="serial"
+            name="serial"
+            autocomplete="off"
+            maxlength="30"
+            placeholder="Ingresa el serial (TV) o IMEI (celular)"
+            [value]="serial()"
+            (input)="escribirSerial(serialInput)"
+            [attr.aria-invalid]="errorSerial() ? 'true' : null"
+            aria-describedby="serial-error"
+          />
+          @if (errorSerial(); as msg) {
+            <p class="error" id="serial-error" role="alert"><svg class="i"><use href="#i-alerta" /></svg><span>{{ msg }}</span></p>
+          }
+        </div>
+
+        @if (errorConsulta(); as msg) {
+          <div class="aviso malo" role="alert"><svg class="i"><use href="#i-alerta" /></svg><span>{{ msg }}</span></div>
+        }
+      </div>
+
+      <div class="form-acciones">
+        <button class="btn btn-oscuro ancho" type="submit" [disabled]="consultando()">
+          @if (consultando()) {
+            <span class="giro"></span>Consultando crédito…
+          } @else {
+            Continuar<svg class="i" style="width: 18px; height: 18px"><use href="#i-flecha" /></svg>
+          }
+        </button>
+      </div>
+
+      @if (datosPrueba.length) {
+        <div class="datos-prueba">
+          <span>Datos de prueba del laboratorio (solo en desarrollo):</span>
+          <div class="opciones">
+            @for (d of datosPrueba; track d.cedula) {
+              <button type="button" class="demo-ctl" (click)="usarDatos(d.cedula, d.serial)">{{ d.nombre }}</button>
+            }
+          </div>
+        </div>
+      }
+    </form>
+  </div>
+</section>

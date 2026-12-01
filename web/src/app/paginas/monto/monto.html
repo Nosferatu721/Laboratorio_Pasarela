@@ -1,0 +1,135 @@
+<section class="contenedor" aria-labelledby="t-monto">
+  <div class="pantalla-centrada monto-wrap">
+    <div>
+      <h1 id="t-monto" tabindex="-1">Hola, {{ c.cliente.nombre }}</h1>
+      <p class="sub">
+        Crédito {{ c.credito.id }}&nbsp;<span class="pt" aria-hidden="true"></span> {{ c.credito.equipo }}&nbsp;<span
+          class="pt"
+          aria-hidden="true"
+        ></span>
+        <span class="sin-corte">{{ sesion.etiquetaSerial() }} {{ c.credito.serial }}</span>
+      </p>
+    </div>
+
+    @if (pendiente; as p) {
+      <div class="aviso">
+        <svg class="i"><use href="#i-reloj" /></svg>
+        <span
+          >Ya tienes un código de pago vigente ({{ p.restante }} restantes).
+          <a [routerLink]="['/pago', p.referencia]">Ir al pago</a> o genera uno nuevo abajo.</span
+        >
+      </div>
+    }
+
+    <div class="panel monto-panel">
+      <dl class="resumen">
+        <div [class.v]="c.resumen.vencido > 0">
+          <dt>Vencido</dt>
+          <dd>
+            {{ fmt(c.resumen.vencido) }}
+            <small>{{
+              c.resumen.cuotasVencidas
+                ? c.resumen.cuotasVencidas + (c.resumen.cuotasVencidas > 1 ? ' cuotas' : ' cuota')
+                : 'nada vencido'
+            }}</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Próxima cuota</dt>
+          <dd>
+            {{ c.resumen.proximaCuota ? fmt(c.resumen.proximaCuota.valor) : '—' }}
+            <small>{{ c.resumen.proximaCuota ? 'vence el ' + fechaCorta(c.resumen.proximaCuota.fecha) : 'sin cuotas futuras' }}</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Saldo total</dt>
+          <dd>
+            {{ fmt(c.resumen.saldoTotal) }}
+            <small>{{ c.resumen.cuotasPendientes }} {{ c.resumen.cuotasPendientes === 1 ? 'cuota' : 'cuotas' }}</small>
+          </dd>
+        </div>
+      </dl>
+
+      @if (saldoBajo) {
+        <div class="aviso">
+          <svg class="i"><use href="#i-check" /></svg>
+          <span
+            >Tu saldo total es menor a {{ fmt(200) }}. Puedes pagar desde {{ fmt(c.rango.minimo) }} hasta
+            {{ fmt(c.rango.maximo) }} para saldar tu crédito.</span
+          >
+        </div>
+      } @else if (c.resumen.vencido === 0) {
+        <div class="aviso">
+          <svg class="i"><use href="#i-check" /></svg>
+          <span>Estás al día. Puedes abonar el valor que prefieras hasta tu saldo total.</span>
+        </div>
+      }
+
+      <form novalidate (submit)="$event.preventDefault(); generar(valorInput)">
+        <div class="campo-monto">
+          <label for="valor-pagar">Valor a pagar</label>
+          <div class="dinero-box" [class.invalido]="error()">
+            <span class="simb" aria-hidden="true">$</span>
+            <input
+              #valorInput
+              id="valor-pagar"
+              name="valor"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="0,00"
+              [value]="texto()"
+              (input)="escribir(valorInput)"
+              [attr.aria-invalid]="error() ? 'true' : 'false'"
+              aria-describedby="rango-ayuda valor-error"
+            />
+            <span class="moneda" aria-hidden="true">USD</span>
+          </div>
+          <p class="rango-ayuda" id="rango-ayuda">
+            @if (saldoBajo) {
+              Valor permitido: desde {{ fmt(c.rango.minimo) }} hasta {{ fmt(c.rango.maximo) }} (saldo total)
+            } @else {
+              Mínimo {{ fmt(c.rango.minimo) }}&nbsp;<span class="pt" aria-hidden="true"></span> Máximo
+              {{ fmt(c.rango.maximo) }} (saldo total)
+            }
+          </p>
+          @if (error(); as msg) {
+            <p class="error" id="valor-error" role="alert"><svg class="i"><use href="#i-alerta" /></svg><span>{{ msg }}</span></p>
+          }
+        </div>
+
+        @if (errorServidor(); as msg) {
+          <div class="aviso malo" role="alert" style="margin-top: 16px">
+            <svg class="i"><use href="#i-alerta" /></svg><span>{{ msg }}</span>
+          </div>
+        }
+
+        <div class="monto-acc" style="margin-top: 24px">
+          <button type="button" class="btn-texto" (click)="cambiarDatos()">
+            <svg class="i" style="width: 18px; height: 18px"><use href="#i-atras" /></svg>Cambiar datos
+          </button>
+          <button class="btn" type="submit" [disabled]="creando()">
+            @if (creando()) {
+              <span class="giro"></span>Generando…
+            } @else {
+              Generar QR de pago
+            }
+          </button>
+        </div>
+
+        <div class="barra-movil">
+          <div>
+            <div class="lbl">Valor a pagar</div>
+            <div class="monto-m">{{ valorMovil() }}</div>
+          </div>
+          <button class="btn" type="submit" [disabled]="creando()">
+            @if (creando()) {
+              <span class="giro"></span>
+            } @else {
+              Generar QR
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

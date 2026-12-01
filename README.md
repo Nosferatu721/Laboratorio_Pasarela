@@ -142,6 +142,17 @@ La documentación oficial está en el portal de negocios de DEUNA (`/sb/document
 
 Si `DEUNA_POS` o las credenciales faltan, la Lambda responde 500 y el log de `serverless offline` dice qué variable falta, sin mostrar valores. Si DEUNA rechaza el cobro, `POST /ordenes` responde 502 con el motivo de DEUNA en `detalle.deuna` (p. ej. `Invalid point of sale number`).
 
+## Portal (`web/`)
+
+Angular 22 con el diseño del boceto. Detalle en [`web/README.md`](web/README.md).
+
+```bash
+cd api && npm run dev      # Lambda en :3100 (mock o sandbox, según .env)
+cd web && npm start        # portal en http://localhost:4200 (proxy /api → :3100)
+```
+
+Flujo: identificación → monto → pago (QR + código, polling cada 3 s, «Ya pagué, verificar») → confirmación con el estado del candado. En modo mock, el pago se simula con `cd api && npm run simular -- <ref>`. En sandbox, se paga en el centro de pruebas de DEUNA.
+
 ## Estructura
 
 ```
@@ -149,5 +160,5 @@ db/init/        esquema, semillas y permisos (corren solo con el volumen vacío)
 db/consultas/   consultas de solo lectura
 scripts/        utilidades de la BD y simulador del webhook (simular-webhook.mts)
 api/            Lambda en TypeScript: src/domain (lógica pura), src/lib (BD, HTTP, DEUNA), src/servicios, src/handlers
-web/            portal Angular (fase 3)
+web/            portal Angular 22 (fase 3)
 ```
