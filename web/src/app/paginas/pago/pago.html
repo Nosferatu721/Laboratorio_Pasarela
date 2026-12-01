@@ -28,14 +28,24 @@
         }
       } @else {
         <div class="panel pago-panel" [class.qr-vencido]="vencido()">
-          <div class="qr" [class.vencido]="vencido()">
-            @if (o.qr) {
-              <img [src]="o.qr" alt="Código QR para pagar con DEUNA" width="224" height="224" />
-            } @else {
-              <span class="cargando"></span>
-            }
-            @if (vencido()) {
-              <div class="tapa"><svg class="i" style="width: 32px; height: 32px; margin: 0 auto"><use href="#i-reloj" /></svg>Código vencido</div>
+          <div class="qr-col">
+            <div class="qr" [class.vencido]="vencido()">
+              @if (o.qr) {
+                <img [src]="o.qr" alt="Código QR para pagar con DEUNA" width="224" height="224" />
+              } @else {
+                <span class="cargando"></span>
+              }
+              @if (vencido()) {
+                <div class="tapa"><svg class="i" style="width: 32px; height: 32px; margin: 0 auto"><use href="#i-reloj" /></svg>Código vencido</div>
+              }
+            </div>
+            @if (!vencido()) {
+              <p class="contador" [class.urgente]="segundosRestantes() <= 30">
+                <svg class="i"><use href="#i-reloj" /></svg>
+                <span>El código vence en <b [attr.aria-label]="tiempo()"
+                  >@for (c of tiempo().split(''); track $index) {<span [class.dig]="c !== ':'" aria-hidden="true">{{ c }}</span>}</b
+                ></span>
+              </p>
             }
           </div>
 
@@ -65,10 +75,6 @@
           <div class="estado-pago" aria-live="polite">
             @if (!vencido()) {
               <p class="espera"><span class="latido"></span>Esperando tu pago en DEUNA…</p>
-              <p class="reloj">
-                <svg class="i" style="width: 16px; height: 16px"><use href="#i-reloj" /></svg>
-                <span>El código vence en <b>{{ tiempo() }}</b></span>
-              </p>
             } @else {
               <div class="aviso malo">
                 <svg class="i"><use href="#i-alerta" /></svg>

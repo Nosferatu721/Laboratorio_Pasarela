@@ -24,6 +24,7 @@ export function obtenerPool(): Pool {
       dateStrings: true,
       timezone: '-05:00',
       charset: 'utf8mb4',
+      allowPublicKeyRetrieval: true,
     });
   }
   return pool;

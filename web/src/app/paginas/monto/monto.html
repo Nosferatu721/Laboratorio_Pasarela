@@ -41,13 +41,6 @@
             <small>{{ c.resumen.proximaCuota ? 'vence el ' + fechaCorta(c.resumen.proximaCuota.fecha) : 'sin cuotas futuras' }}</small>
           </dd>
         </div>
-        <div>
-          <dt>Saldo total</dt>
-          <dd>
-            {{ fmt(c.resumen.saldoTotal) }}
-            <small>{{ c.resumen.cuotasPendientes }} {{ c.resumen.cuotasPendientes === 1 ? 'cuota' : 'cuotas' }}</small>
-          </dd>
-        </div>
       </dl>
 
       @if (saldoBajo) {
@@ -86,10 +79,10 @@
           </div>
           <p class="rango-ayuda" id="rango-ayuda">
             @if (saldoBajo) {
-              Valor permitido: desde {{ fmt(c.rango.minimo) }} hasta {{ fmt(c.rango.maximo) }} (saldo total)
+              Valor permitido: desde {{ fmt(c.rango.minimo) }} hasta {{ fmt(c.rango.maximo) }}
             } @else {
               Mínimo {{ fmt(c.rango.minimo) }}&nbsp;<span class="pt" aria-hidden="true"></span> Máximo
-              {{ fmt(c.rango.maximo) }} (saldo total)
+              {{ fmt(c.rango.maximo) }}
             }
           </p>
           @if (error(); as msg) {

@@ -125,8 +125,9 @@ La documentación oficial está en el portal de negocios de DEUNA (`/sb/document
 3. Abre en Bruno la colección `~/bruno/pasarela_deone · DEUNA` (fuera del repo), environment `local`, y llena en *Secrets* `deunaApiKey`, `deunaApiSecret` y `webhookToken` (= `WEBHOOK_TOKEN` del `.env`). Pon el ID de Caja en `deunaPos`.
 4. Prueba cada endpoint:
    - **payment/request y payment/info, directo contra DEUNA**: carpeta `1 · DEUNA sandbox (directo)`. Valida credenciales y caja sin tocar la BD.
-   - **El flujo de la Lambda**: carpeta `2 · Lambda local` (consulta → crear orden → pagar el cobro en el sandbox → verificar o ver orden). Crear orden llama a `payment/request`; verificar y el polling llaman a `payment/info`.
-   - **Webhook**: el paso `5. Webhook` envía el aviso con el `transactionId` real de la orden. La Lambda lo verifica contra el sandbox: antes de pagar responde `PENDIENTE` y después `APLICADA`.
+   - **El flujo de la Lambda**: carpeta `2 · Lambda local` (consulta → crear orden → pagar el cobro en el sandbox, o `3. Simular pago (solo mock)` → ver orden o verificar). Crear orden llama a `payment/request`; verificar y el polling llaman a `payment/info`.
+   - **Webhook**: el paso `6. Webhook` envía el aviso con el `transactionId` real de la orden. La Lambda lo verifica contra el sandbox: antes de pagar responde `PENDIENTE` y después `APLICADA`.
+   - **Casos de error**: carpeta `3 · Casos de error` (validación, identificación, token del webhook y `format "5"` en el sandbox). No crean órdenes ni aplican pagos.
 5. Webhook real de DEUNA (opcional): DEUNA exige HTTPS con dominio. Expón la Lambda con un túnel (p. ej. `brew install cloudflared` y `cloudflared tunnel --url http://localhost:3100`) y registra en DEUNA la URL `https://<túnel>/webhook/deuna` con el header `x-celya-webhook: <WEBHOOK_TOKEN>`. Sin ese header, la Lambda responde 401.
 
 **Reglas del sandbox que la documentación no menciona** (respuesta 400 observada el 2026-11-30):

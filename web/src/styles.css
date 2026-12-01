@@ -2,11 +2,14 @@
  * Estilos globales del portal, portados del boceto aprobado
  * (lambda-recaudos/docs/bocetos/portal-pago-deuna.html y DESIGN.md):
  * amarillo #ffd000 como único acento sobre carbón #181816 y suelo #f1f1f1,
- * IBM Plex Sans 400/500/600 y cifras tabulares en montos y códigos.
+ * Poppins 400/500 (tipografía de la empresa), autoalojada en public/fonts.
+ * La Poppins de Google no trae cifras tabulares: el contador fija el ancho de cada dígito (.dig).
  * Se quitaron la barra «Boceto», las píldoras «Ejemplo» y el QR falso.
  */
-@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:100 700;font-stretch:100%;font-display:swap;src:url("/fonts/ibm-plex-sans-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:100 700;font-stretch:100%;font-display:swap;src:url("/fonts/ibm-plex-sans-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/poppins-400-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/poppins-400-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/poppins-500-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/poppins-500-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 :root{
   --anden:#181816; --anden-texto:#c7c7c4; --anden-sep:#454542;
@@ -16,16 +19,16 @@
   --linea:#ffd000; --linea-hover:#e8bc00; --linea-trazo:#9a7400; --linea-fuerte:#755600; --linea-tinte:#fff8d6; --linea-clara:#ffd000;
   --menta-fondo:#E7F7F6;
   --vencida:#c62828; --vencida-tinte:#fdecea;
-  --r-s:6px; --r-m:10px; --r-l:14px;
+  --r-s:2px; --r-m:4px; --r-l:6px;
   --ease:cubic-bezier(.16,1,.3,1);
   color-scheme:light;
 }
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%;scrollbar-color:var(--borde-hover) var(--suelo)}
-body{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16px;line-height:1.45;background:var(--suelo);color:var(--tinta);caret-color:var(--anden);accent-color:var(--linea-trazo);min-height:100vh;display:flex;flex-direction:column}
+body{font-family:"Poppins",system-ui,sans-serif;font-size:16px;line-height:1.45;background:var(--suelo);color:var(--tinta);caret-color:var(--anden);accent-color:var(--linea-trazo);min-height:100vh;display:flex;flex-direction:column}
 ::selection{background:var(--linea);color:var(--tinta)}
 a{color:var(--linea-fuerte);text-underline-offset:3px}
-:focus-visible{outline:3px solid var(--anden);outline-offset:2px;border-radius:4px}
+:focus-visible{outline:2px solid var(--anden);outline-offset:2px;border-radius:2px}
 .anden :focus-visible,.candado :focus-visible{outline-color:var(--linea)}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -41,16 +44,15 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .anden .ced b{color:#fff;font-weight:500;font-variant-numeric:tabular-nums}
 .anden .ced button{font:inherit;font-weight:500;color:var(--linea-clara);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:4px}
 
-/* Pasos como mini línea */
+/* Pasos como pestañas de texto con número (opción A de docs/bocetos/pasos-variantes.html) */
 .pasos{background:var(--panel);border-bottom:1px solid var(--borde)}
-.pasos ol{list-style:none;display:flex;max-width:1280px;margin:0 auto;padding:12px 48px 10px}
-.pasos li{flex:1;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:400;color:var(--tinta-2);position:relative}
-.pasos li:not(:last-child)::after{content:"";flex:1;height:4px;border-radius:2px;background:var(--riel);margin-right:10px}
-.pasos .pto{width:14px;height:14px;border-radius:50%;border:3px solid var(--marcador-vacio);background:#fff;flex:none}
-.pasos li.hecho .pto{background:var(--anden);border-color:var(--anden)}
-.pasos li.hecho::after{background:var(--anden)}
-.pasos li.actual{color:var(--tinta);font-weight:500}
-.pasos li.actual .pto{width:18px;height:18px;background:var(--linea);border:3.5px solid var(--anden)}
+.pasos ol{list-style:none;display:flex;gap:28px;max-width:1280px;height:46px;margin:0 auto;padding:0 48px;align-items:stretch}
+.pasos li{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;color:var(--tinta-3);border-bottom:2px solid transparent;margin-bottom:-1px}
+.pasos .n{font-variant-numeric:tabular-nums}
+.pasos .ok{width:16px;height:16px;color:var(--tinta)}
+.pasos li.hecho{color:var(--tinta-2)}
+.pasos li.actual{color:var(--tinta);font-weight:500;border-bottom-color:var(--anden)}
+.pasos-movil{display:none}
 
 /* <app-root> es el hijo de <body>: hereda la columna para que el pie quede abajo. */
 app-root{display:flex;flex-direction:column;flex:1}
@@ -62,31 +64,30 @@ h1{font-size:30px;line-height:1.15;font-weight:500;letter-spacing:-.015em;text-w
 h1:focus{outline:none}
 h2{font-size:20px;line-height:1.25;font-weight:500}
 .sub{color:var(--tinta-2);margin-top:6px;text-wrap:pretty}
-.panel{background:var(--panel);border:1px solid var(--borde);border-radius:var(--r-l);padding:28px 32px}
+.panel{background:var(--panel);border-radius:var(--r-l);padding:28px 32px}
 .pt{padding:0 2px;background:radial-gradient(circle,currentColor 1.3px,transparent 1.8px) 50% 44%/4px 4px no-repeat;opacity:.8}
 
 /* Botones y campos */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 24px;border-radius:var(--r-m);border:0;background:var(--linea);color:var(--tinta);font:500 17px "IBM Plex Sans",sans-serif;cursor:pointer;transition:background .18s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 24px;border-radius:var(--r-m);border:0;background:var(--linea);color:var(--tinta);font:500 17px "Poppins",system-ui,sans-serif;cursor:pointer;transition:background .18s}
 .btn:hover{background:var(--linea-hover)}
 .btn:disabled{background:var(--deshabilitado);color:var(--deshabilitado-texto);cursor:not-allowed}
-.btn.sec{background:#fff;color:var(--tinta);border:1.5px solid var(--anden);transition:background .18s,border-color .18s}
+.btn.sec{background:#fff;color:var(--tinta);border:1px solid var(--anden);transition:background .18s,border-color .18s}
 .btn.sec:hover{background:var(--linea-tinte);border-color:var(--linea-trazo)}
 .btn.ancho{width:100%}
 .btn .giro{width:18px;height:18px;border-radius:50%;border:3px solid rgb(24 24 22 / .25);border-top-color:var(--tinta);animation:giro .8s linear infinite}
 @keyframes giro{to{transform:rotate(1turn)}}
-.btn-texto{font:500 15px "IBM Plex Sans",sans-serif;background:none;border:0;color:var(--linea-fuerte);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:8px 2px;text-decoration:underline;text-underline-offset:3px}
+.btn-texto{font:500 15px "Poppins",system-ui,sans-serif;background:none;border:0;color:var(--linea-fuerte);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:8px 2px;text-decoration:underline;text-underline-offset:3px}
 .campo{display:grid;gap:8px}
 .campo label{font-size:15px;font-weight:500;color:var(--tinta)}
-.campo input{height:54px;border:1.5px solid var(--borde);border-radius:var(--r-m);padding:0 16px;font:400 18px "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;color:var(--tinta);background:#fff;width:100%;transition:border-color .18s}
+.campo input{height:54px;border:1px solid var(--borde);border-radius:var(--r-m);padding:0 16px;font:400 18px "Poppins",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--tinta);background:#fff;width:100%}
 .campo input::placeholder{color:var(--tinta-3);font-weight:400}
-.campo input:hover{border-color:var(--marcador-vacio)}
-.campo input:focus{border-color:var(--anden);outline:3px solid var(--linea);outline-offset:0}
+.campo input:focus{outline:1px solid var(--linea);outline-offset:0}
 .campo .ayuda{font-size:14px;color:var(--tinta-2)}
 .campo input[aria-invalid="true"]{border-color:var(--vencida)}
 .error{display:flex;gap:8px;align-items:flex-start;color:var(--vencida);font-size:14px;font-weight:500}
 .aviso{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--r-m);background:var(--linea-tinte);color:var(--linea-fuerte);font-size:15px;font-weight:500}
 .aviso.malo{background:var(--vencida-tinte);color:#9b1c1c}
-.demo-ctl{font:400 14px "IBM Plex Sans",sans-serif;color:var(--tinta-2);background:transparent;border:1.5px dashed var(--borde-hover);border-radius:var(--r-s);padding:6px 12px;cursor:pointer}
+.demo-ctl{font:400 14px "Poppins",system-ui,sans-serif;color:var(--tinta-2);background:transparent;border:1px dashed var(--borde-hover);border-radius:var(--r-s);padding:6px 12px;cursor:pointer}
 .demo-ctl:hover{border-color:var(--tinta-2);color:var(--tinta)}
 
 /* Pantalla 1 · Identificación (fondo .tramo de docs/css/style.css + tarjeta estilo PantallazoForm) */
@@ -102,20 +103,19 @@ h2{font-size:20px;line-height:1.25;font-weight:500}
 .portada-copy h1{font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-.025em;color:var(--tinta)}
 .portada-copy .destaque{display:block;color:#FFC700}
 .portada-copy .sub{font-size:17px;margin-top:16px;max-width:44ch;line-height:1.5}
-.form-card{display:grid;gap:22px;padding:34px 36px 30px;border-radius:26px;border:1px solid var(--borde);background:var(--panel)}
-.form-card-head h2{font-size:26px;font-weight:600;letter-spacing:-.02em;color:var(--tinta)}
+.form-card{display:grid;gap:22px;padding:34px 36px 30px;border-radius:10px;background:var(--panel)}
+.form-card-head h2{font-size:26px;font-weight:500;letter-spacing:-.02em;color:var(--tinta)}
 .form-card-head p{font-size:15px;color:var(--tinta-2);margin-top:6px}
 .form-campos{display:grid;gap:18px}
 .form-card .campo{gap:8px}
 .form-card .campo label{font-size:14px;font-weight:500;color:var(--tinta)}
-.form-card .campo input{height:52px;border:1px solid var(--borde);border-radius:12px;background:var(--suelo);padding:0 16px;font-size:16px;transition:border-color .18s,background .18s}
-.form-card .campo input:hover{border-color:var(--borde-hover)}
-.form-card .campo input:focus{background:var(--panel);border-color:var(--anden);outline:3px solid var(--linea);outline-offset:0}
+.form-card .campo input{height:52px;border:1px solid var(--borde);border-radius:var(--r-m);background:var(--suelo);padding:0 16px;font-size:16px;transition:background .18s}
+.form-card .campo input:focus{background:var(--panel);outline:1px solid var(--linea);outline-offset:0}
 .form-card .campo input[aria-invalid="true"]{border-color:var(--vencida);background:var(--panel)}
 .form-acciones{display:grid;gap:12px;margin-top:4px}
 .btn-oscuro{background:var(--anden);color:var(--panel);border-radius:999px;height:56px}
 .btn-oscuro:hover{background:#2d2d2a}
-.btn-oscuro:focus-visible{outline:3px solid var(--linea);outline-offset:2px}
+.btn-oscuro:focus-visible{outline:2px solid var(--linea);outline-offset:2px}
 .btn-oscuro .giro{border-color:rgb(255 255 255 / .28);border-top-color:var(--linea)}
 .ejemplo{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:var(--tinta-2);padding-top:14px;border-top:1px solid var(--riel)}
 .ejemplo span.ej-datos{line-height:1.5}
@@ -124,7 +124,7 @@ h2{font-size:20px;line-height:1.25;font-weight:500}
 /* Pantalla 2 · Monto minimalista */
 .monto-wrap{display:grid;gap:24px}
 .monto-panel{display:grid;gap:24px}
-.resumen{display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid var(--anden)}
+.resumen{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--anden)}
 .resumen div{padding:14px 12px 0 0}
 .resumen dt{font-size:14px;font-weight:400;color:var(--tinta-2)}
 .resumen dd{font-size:24px;font-weight:500;line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums}
@@ -133,12 +133,11 @@ h2{font-size:20px;line-height:1.25;font-weight:500}
 
 .campo-monto{display:grid;gap:10px}
 .campo-monto label{font-size:16px;font-weight:500;color:var(--tinta)}
-.dinero-box{display:flex;align-items:center;gap:8px;height:68px;border:1.5px solid var(--borde);border-radius:var(--r-m);background:#fff;padding:0 18px;transition:border-color .18s}
-.dinero-box:hover{border-color:var(--marcador-vacio)}
-.dinero-box:focus-within{border-color:var(--anden);outline:3px solid var(--linea);outline-offset:0}
+.dinero-box{display:flex;align-items:center;gap:8px;height:68px;border:1px solid var(--borde);border-radius:var(--r-m);background:#fff;padding:0 18px}
+.dinero-box:focus-within{outline:1px solid var(--linea);outline-offset:0}
 .dinero-box.invalido{border-color:var(--vencida)}
 .dinero-box .simb{font-size:28px;font-weight:500;color:var(--tinta-2);user-select:none}
-.dinero-box input{all:unset;width:100%;font:600 36px "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--tinta);caret-color:var(--anden)}
+.dinero-box input{all:unset;width:100%;font:500 36px "Poppins",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--tinta);caret-color:var(--anden)}
 .dinero-box input::placeholder{color:var(--tinta-3);font-weight:400}
 .dinero-box .moneda{font-size:14px;font-weight:500;color:var(--tinta-2);letter-spacing:.04em}
 .rango-ayuda{font-size:14px;color:var(--tinta-2);font-variant-numeric:tabular-nums}
@@ -146,41 +145,44 @@ h2{font-size:20px;line-height:1.25;font-weight:500}
 
 /* Pantalla 3 · Pago con DEUNA */
 .pago-panel{margin-top:24px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"qr valor" "qr codigo" "qr instr" "estado estado" "acc acc";column-gap:28px;align-items:start}
-.pago-panel .qr{grid-area:qr}.pago-panel .valor{grid-area:valor}.pago-panel .codigo-deuna{grid-area:codigo}.pago-panel .instr{grid-area:instr}
+.pago-panel .qr-col{grid-area:qr}.pago-panel .valor{grid-area:valor}.pago-panel .codigo-deuna{grid-area:codigo}.pago-panel .instr{grid-area:instr}
 .estado-pago{grid-area:estado;margin-top:36px;display:grid;gap:10px}
 .acc-pago{grid-area:acc}
 .acc-pago a.btn{text-decoration:none}
-.codigo-deuna{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:var(--r-m);background:var(--suelo);border:1.5px solid var(--borde)}
+.codigo-deuna{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:var(--r-m);background:var(--suelo)}
 .codigo-deuna .cod-lbl{display:block;font-size:13px;color:var(--tinta-2)}
-.codigo-deuna .cod-num{display:block;font-size:26px;font-weight:600;line-height:1.15;letter-spacing:.12em;font-variant-numeric:tabular-nums;color:var(--tinta);margin-top:2px}
-.codigo-deuna .btn-copiar-cod{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:var(--r-s);border:1.5px solid var(--anden);background:var(--panel);color:var(--tinta);font:500 14px "IBM Plex Sans",sans-serif;cursor:pointer;flex:none;transition:background .18s,border-color .18s}
+.codigo-deuna .cod-num{display:block;font-size:26px;font-weight:500;line-height:1.15;letter-spacing:.12em;font-variant-numeric:tabular-nums;color:var(--tinta);margin-top:2px}
+.codigo-deuna .btn-copiar-cod{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:var(--r-s);border:1px solid var(--anden);background:var(--panel);color:var(--tinta);font:500 14px "Poppins",system-ui,sans-serif;cursor:pointer;flex:none;transition:background .18s,border-color .18s}
 .codigo-deuna .btn-copiar-cod:hover{background:var(--linea-tinte);border-color:var(--linea-trazo)}
 .codigo-deuna .btn-copiar-cod:disabled{opacity:.45;cursor:not-allowed}
 .codigo-deuna.vencido .cod-num{opacity:.35;text-decoration:line-through}
 .lbl-dato{font-size:14px;font-weight:400;color:var(--tinta-2)}
-.qr{position:relative;width:248px;height:248px;padding:12px;background:#fff;border:1.5px solid var(--borde);border-radius:var(--r-m)}
+.qr-col{display:grid;justify-items:center;gap:14px}
+.qr{position:relative;width:248px;height:248px;padding:12px;background:#fff;border-radius:var(--r-m)}
 .qr img{width:100%;height:100%;display:block;image-rendering:pixelated}
 .qr.vencido img{opacity:.12}
 .qr .tapa{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:8px;font-weight:500;color:var(--tinta)}
 .espera{display:flex;align-items:center;gap:10px;font-weight:500}
-.latido{width:16px;height:16px;border-radius:50%;background:var(--linea);border:3px solid var(--linea-trazo);flex:none}
-.reloj{font-size:14px;color:var(--tinta-2);display:flex;gap:6px;align-items:center}
-.reloj b{font-weight:500;font-variant-numeric:tabular-nums}
+.latido{width:16px;height:16px;border-radius:50%;background:var(--linea);border:2px solid var(--linea-trazo);flex:none}
+.contador{min-width:248px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;color:var(--tinta-2)}
+.contador b{font-size:26px;font-weight:500;line-height:1;letter-spacing:-.01em;color:var(--tinta);font-variant-numeric:tabular-nums}
+.contador.urgente,.contador.urgente b{color:var(--vencida)}
+.contador .dig{display:inline-block;width:.64em;text-align:center}
 .acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .instr{list-style:none;padding:0;counter-reset:p;display:grid;gap:10px;margin-top:20px}
 .instr li{counter-increment:p;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:15px}
-.instr li::before{content:counter(p);width:26px;height:26px;border-radius:50%;border:2px solid var(--anden);display:grid;place-content:center;font-size:13px;font-weight:500;color:var(--anden)}
+.instr li::before{content:counter(p);width:26px;height:26px;border-radius:50%;border:1px solid var(--anden);display:grid;place-content:center;font-size:13px;font-weight:500;color:var(--anden)}
 dl.detalle{display:grid;gap:0;margin-top:16px}
 dl.detalle div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--riel);font-size:15px}
 dl.detalle div:last-child{border-bottom:0}
 dl.detalle dt{color:var(--tinta-2)}
 dl.detalle dd{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
-.grande{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin-top:8px;font-variant-numeric:tabular-nums}
+.grande{font-size:44px;font-weight:500;letter-spacing:-.02em;line-height:1.05;margin-top:8px;font-variant-numeric:tabular-nums}
 
 /* Pantalla 4 · Confirmación centrada */
 .verif{list-style:none;padding:0;display:grid;gap:14px;margin-top:20px}
 .verif li{display:flex;gap:12px;align-items:center;font-size:16px;color:var(--tinta-2);transition:color .2s}
-.verif .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--borde);display:grid;place-content:center;color:transparent;transition:background .25s,border-color .25s,color .25s;flex:none}
+.verif .ck{width:28px;height:28px;border-radius:50%;border:1px solid var(--borde);display:grid;place-content:center;color:transparent;transition:background .25s,border-color .25s,color .25s;flex:none}
 .verif li.ok{color:var(--tinta)}
 .verif li.ok .ck{background:var(--linea);border-color:var(--linea-trazo);color:var(--tinta)}
 .verif li.ahora .ck{border-color:var(--linea-trazo);border-top-color:transparent;animation:giro .9s linear infinite}
@@ -197,7 +199,9 @@ dl.detalle dd{font-weight:500;text-align:right;font-variant-numeric:tabular-nums
 
 @media (max-width:900px){
   .anden{padding:0 16px;gap:10px;height:56px}.marca-logo{height:28px}.anden .canal{display:none}.anden .sep{display:none}.anden .ced{gap:8px;font-size:13px}
-  .pasos ol{padding:10px 16px 8px}.pasos li{font-size:12px;gap:6px}.pasos li:not(.actual) .txt{display:none}
+  .pasos ol{display:none}
+  .pasos-movil{display:flex;justify-content:space-between;align-items:center;gap:12px;height:44px;padding:0 16px;font-size:14px;color:var(--tinta-2)}
+  .pasos-movil b{color:var(--tinta);font-weight:500}
   .contenedor{padding:20px 16px 120px}
   .portada{min-height:auto;align-items:start}
   .portada-inner{grid-template-columns:1fr;gap:24px;padding:24px 16px 48px}
@@ -205,7 +209,7 @@ dl.detalle dd{font-weight:500;text-align:right;font-variant-numeric:tabular-nums
   .portada-copy .sub{font-size:15px;margin-top:10px}
   h1{font-size:26px}
   .panel{padding:20px 16px}
-  .form-card{padding:26px 20px 24px;border-radius:22px}
+  .form-card{padding:26px 20px 24px;border-radius:8px}
   .resumen div{padding:12px 6px 0 0;min-width:0}
   .resumen dd{font-size:18px}
   .dinero-box{height:60px;padding:0 14px}
@@ -213,12 +217,12 @@ dl.detalle dd{font-weight:500;text-align:right;font-variant-numeric:tabular-nums
   .monto-acc{display:none}
   .barra-movil{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;align-items:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--borde);box-shadow:0 -6px 18px rgb(24 24 22 / .10)}
   .barra-movil .lbl{font-size:12px;font-weight:400;color:var(--tinta-2)}
-  .barra-movil .monto-m{font-size:28px;font-weight:600;line-height:1.05;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+  .barra-movil .monto-m{font-size:28px;font-weight:500;line-height:1.05;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
   .barra-movil .btn{margin-left:auto;height:52px;padding:0 18px;font-size:17px;flex:none;white-space:nowrap}
   html{scroll-padding-bottom:140px}
   .pago-panel.qr-vencido{grid-template-areas:"valor" "estado" "acc" "codigo" "qr" "instr"}
   .pago-panel{grid-template-columns:1fr;grid-template-areas:"valor" "codigo" "acc" "estado" "qr" "instr"}
-  .pago-panel .qr{justify-self:center;margin-top:28px}
+  .pago-panel .qr-col{justify-self:center;margin-top:28px}
   .pago-panel .instr{margin-top:44px}
   .estado-pago{margin-top:18px}
   .acc-pago{margin-top:16px}.acc-pago .btn{width:100%}

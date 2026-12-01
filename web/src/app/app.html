@@ -14,10 +14,19 @@
         [class.actual]="i + 1 === pasoActual()"
         [attr.aria-current]="i + 1 === pasoActual() ? 'step' : null"
       >
-        <span class="pto"></span><span class="txt">{{ paso }}</span>
+        @if (i + 1 < pasoActual()) {
+          <svg class="i ok" aria-hidden="true"><use href="#i-check" /></svg><span class="sr">Hecho:</span>
+        } @else {
+          <span class="n" aria-hidden="true">{{ i + 1 }}</span>
+        }
+        {{ paso }}
       </li>
     }
   </ol>
+  <p class="pasos-movil">
+    <span>Paso {{ pasoActual() }} de {{ pasos.length }} · <b>{{ nombrePaso() }}</b></span>
+    <span>{{ siguientePaso() }}</span>
+  </p>
 </nav>
 
 <main>

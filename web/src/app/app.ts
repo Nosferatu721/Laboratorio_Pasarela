@@ -34,6 +34,13 @@ export class App {
     return 1;
   });
 
+  /** Texto de la línea de pasos en celular: «Paso 2 de 4 · Monto» y «Sigue: Pago». */
+  protected readonly nombrePaso = computed(() => (PASOS as readonly string[])[this.pasoActual() - 1]);
+  protected readonly siguientePaso = computed(() => {
+    const sig = (PASOS as readonly string[])[this.pasoActual()];
+    return sig ? `Sigue: ${sig}` : 'Último paso';
+  });
+
   protected readonly cedulaVisible = computed(() => {
     const c = this.sesion.cedula();
     return c && this.pasoActual() > 1 ? enmascararCedula(c) : null;
