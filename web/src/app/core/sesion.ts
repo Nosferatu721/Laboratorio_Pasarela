@@ -3,7 +3,6 @@ import type { Consulta } from './modelos';
 
 interface Guardado {
   cedula: string;
-  serial: string;
   consulta: Consulta;
 }
 
@@ -19,10 +18,7 @@ export class Sesion {
   private readonly estado = signal<Guardado | null>(leer());
 
   readonly cedula = computed(() => this.estado()?.cedula ?? null);
-  readonly serial = computed(() => this.estado()?.serial ?? null);
   readonly consulta = computed(() => this.estado()?.consulta ?? null);
-  /** "IMEI" para celulares, "Serial" para TV. */
-  readonly etiquetaSerial = computed(() => (this.consulta()?.credito.tipoEquipo === 'TV' ? 'Serial' : 'IMEI'));
   /** "celular" / "TV" para los textos del candado. */
   readonly sustantivoEquipo = computed(() => (this.consulta()?.credito.tipoEquipo === 'TV' ? 'TV' : 'celular'));
   /** Terminación del adjetivo: "habilitado" (el celular) / "habilitada" (la TV). */
@@ -31,8 +27,8 @@ export class Sesion {
   /** Último monto elegido (centavos), para «Cambiar el monto» y «Generar nuevo código». Solo en memoria. */
   readonly montoElegido = signal<number | null>(null);
 
-  guardar(cedula: string, serial: string, consulta: Consulta): void {
-    const valor = { cedula, serial, consulta };
+  guardar(cedula: string, consulta: Consulta): void {
+    const valor = { cedula, consulta };
     this.estado.set(valor);
     try {
       sessionStorage.setItem(CLAVE, JSON.stringify(valor));

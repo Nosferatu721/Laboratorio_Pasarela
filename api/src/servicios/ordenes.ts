@@ -20,13 +20,13 @@ export type { EstadoOrden, FilaOrden };
  * 2. Fuera de la transacción (no se bloquea la BD mientras se espera a DEUNA):
  *    POST /payment/request. Si responde, la orden pasa a PENDIENTE; si no, a FALLIDA.
  */
-export async function crearOrden(datos: { cedula: string; serial: string; monto: Centavos }): Promise<FilaOrden> {
+export async function crearOrden(datos: { cedula: string; monto: Centavos }): Promise<FilaOrden> {
   const cfg = config();
 
   const { ordenId, ref, creditoId } = await enTransaccion(async (conn) => {
-    const credito = await buscarCreditoActivo(conn, datos.cedula, datos.serial, true);
+    const credito = await buscarCreditoActivo(conn, datos.cedula, true);
     if (!credito) {
-      throw new HttpError(404, 'CREDITO_NO_ENCONTRADO', 'No encontramos un crédito activo con esa cédula e IMEI/serial.');
+      throw new HttpError(404, 'CREDITO_NO_ENCONTRADO', 'No encontramos un crédito activo con esa cédula.');
     }
     const resumen = calcularResumen(await cargarCuotas(conn, credito.id), hoyEcuador());
     const error = validarMonto(datos.monto, resumen.rango);

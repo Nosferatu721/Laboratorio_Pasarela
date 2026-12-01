@@ -35,6 +35,7 @@ scripts/sql.sh < db/consultas/resumen-creditos.sql
 | `pago_acumulado` y `realizado` siempre cuadran | Columnas generadas a partir de lo abonado al interés y al capital |
 | No se abona más que la cuota | `CHECK` sobre lo abonado al interés y al capital |
 | `interes + capital = valor_cuota` | `CHECK` (en la BD real hay residuos) |
+| Un solo crédito activo por cliente | `UNIQUE` sobre una columna generada que es `NULL` cuando el crédito no está activo |
 | Orden con monto ≥ 0,01 (mínimo de DEUNA) | `CHECK` |
 | `ACTIVAR` exige fecha de expiración, `INACTIVAR` no lleva | `CHECK` en `candado_log` |
 
@@ -42,14 +43,15 @@ scripts/sql.sh < db/consultas/resumen-creditos.sql
 
 13 cuotas quincenales de $22,37. Las fechas se calculan desde el día en que se crea la BD, así que el escenario de mora sigue en mora con el tiempo.
 
-| Escenario | Cédula | IMEI / serial | Crédito | Resultado esperado |
-|---|---|---|---|---|
-| Mora (celular) | `9900001043` | `356938035643809` | 1043 | 2 cuotas vencidas: vencido $44,74, saldo $178,96 |
-| Mismo cliente (TV) | `9900001043` | `TV-CELYA-90127` | 1044 | Al día, saldo $134,22 |
-| Al día (Smart TV) | `9900002210` | `TV-CELYA-88412` | 2210 | Vencido $0, próxima $22,37, saldo $134,22 |
-| Saldo bajo | `9900003105` | `356938035649912` | 3105 | Saldo $1,50: se puede pagar desde $0,01 |
-| Crédito pagado | `9900004000` | `356938035640001` | 4000 | Estado 38: «sin crédito activo» |
-| Sin crédito | `9900000000` | cualquiera | — | No existe el cliente |
+| Escenario | Cédula | Crédito | Resultado esperado |
+|---|---|---|---|
+| Mora (celular) | `9900001043` | 1043 | 2 cuotas vencidas: vencido $44,74, saldo $178,96 |
+| Al día (Smart TV) | `9900002210` | 2210 | Vencido $0, próxima $22,37, saldo $134,22 |
+| Saldo bajo | `9900003105` | 3105 | Saldo $1,50: se puede pagar desde $0,01 |
+| Crédito pagado | `9900004000` | 4000 | Estado 38: «sin crédito activo» |
+| Sin crédito | `9900000000` | — | No existe el cliente |
+
+El portal identifica al cliente solo con la cédula: cada cliente tiene como máximo un crédito activo (la BD lo garantiza con `uq_credito_activo_tercero`).
 
 ## Lambda (`api/`)
 
@@ -69,8 +71,8 @@ Con `DEUNA_MODE=mock` (por defecto) no se llama a DEUNA: un DEUNA simulado respo
 
 | Endpoint | Qué hace |
 |---|---|
-| `POST /consulta` `{cedula, serial}` | Resumen de deuda (vencido, próxima cuota, saldo), rango permitido y orden pendiente si la hay. Responde 404 igual si no existe la cédula o si el serial no es suyo. |
-| `POST /ordenes` `{cedula, serial, monto}` | Identifica de nuevo al cliente, valida el monto (422 fuera de rango), anula la orden viva anterior y pide el cobro a DEUNA (`format "5"`, QR dinámico). Responde 201 con QR, código y enlace, o 502 si DEUNA falla. |
+| `POST /consulta` `{cedula}` | Resumen de deuda (vencido, próxima cuota, saldo), rango permitido y orden pendiente si la hay. Responde 404 `CREDITO_NO_ENCONTRADO` si la cédula no tiene un crédito activo. |
+| `POST /ordenes` `{cedula, monto}` | Identifica de nuevo al cliente, valida el monto (422 fuera de rango), anula la orden viva anterior y pide el cobro a DEUNA (`format "5"`, QR dinámico). Responde 201 con QR, código y enlace, o 502 si DEUNA falla. |
 | `GET /ordenes/{ref}` | Estado para el polling del portal. Si sigue PENDIENTE (≥ 15 s y sin consulta en los últimos 10 s), consulta `/payment/info` como respaldo del webhook. `codigoExpiraEn` marca cuándo vence el código de 6 dígitos (3 min fijos, aunque el QR dure más). |
 | `POST /ordenes/{ref}/verificar` | «Ya pagué»: consulta `/payment/info` de inmediato (máximo una vez cada 3 s) y devuelve también el resultado de la verificación. |
 | `POST /webhook/deuna` | Aviso de DEUNA. 401 sin el header `WEBHOOK_HEADER` correcto; 503 si DEUNA no responde al verificar (DEUNA reintenta). |
@@ -105,9 +107,9 @@ Ejemplo de flujo completo con `curl`:
 
 ```bash
 curl -X POST localhost:3100/consulta -H 'content-type: application/json' \
-  -d '{"cedula":"9900001043","serial":"356938035643809"}'
+  -d '{"cedula":"9900001043"}'
 curl -X POST localhost:3100/ordenes -H 'content-type: application/json' \
-  -d '{"cedula":"9900001043","serial":"356938035643809","monto":4474}'
+  -d '{"cedula":"9900001043","monto":4474}'
 cd api && npm run simular -- <ref>
 curl localhost:3100/ordenes/<ref>
 ```

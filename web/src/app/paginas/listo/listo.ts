@@ -29,9 +29,8 @@ export class Listo implements OnInit {
 
   protected readonly fmt = formatear;
   protected readonly fechaLarga = fechaLarga;
-  /** Equipo y serial vienen de la consulta previa al pago (antes de recargar la sesión). */
+  /** El equipo viene de la consulta previa al pago (antes de recargar la sesión). */
   protected readonly antes = this.sesion.consulta();
-  protected readonly etiquetaSerial = this.sesion.etiquetaSerial();
   protected readonly equipo = this.antes ? this.sesion.sustantivoEquipo() : 'equipo';
   protected readonly o_a = this.antes ? this.sesion.terminacion() : 'o';
 
@@ -67,12 +66,11 @@ export class Listo implements OnInit {
   /** Vuelve a consultar el crédito para mostrar el saldo y lo vencido después del pago. */
   private reconsultar(o: Orden): void {
     const cedula = this.sesion.cedula();
-    const serial = this.sesion.serial();
-    if (!cedula || !serial || o.creditoPagado) return;
-    this.api.consultar(cedula, serial).subscribe({
+    if (!cedula || o.creditoPagado) return;
+    this.api.consultar(cedula).subscribe({
       next: (c) => {
         this.despues.set(c);
-        this.sesion.guardar(cedula, serial, c);
+        this.sesion.guardar(cedula, c);
       },
       error: () => undefined, // sin saldo actualizado; el comprobante se muestra igual
     });

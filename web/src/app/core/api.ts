@@ -9,12 +9,12 @@ export class Api {
   private readonly http = inject(HttpClient);
   private readonly base = '/api';
 
-  consultar(cedula: string, serial: string): Observable<Consulta> {
-    return this.http.post<Consulta>(`${this.base}/consulta`, { cedula, serial }).pipe(catchError(normalizar));
+  consultar(cedula: string): Observable<Consulta> {
+    return this.http.post<Consulta>(`${this.base}/consulta`, { cedula }).pipe(catchError(normalizar));
   }
 
-  crearOrden(cedula: string, serial: string, monto: number): Observable<Orden> {
-    return this.http.post<Orden>(`${this.base}/ordenes`, { cedula, serial, monto }).pipe(catchError(normalizar));
+  crearOrden(cedula: string, monto: number): Observable<Orden> {
+    return this.http.post<Orden>(`${this.base}/ordenes`, { cedula, monto }).pipe(catchError(normalizar));
   }
 
   verOrden(referencia: string): Observable<Orden> {

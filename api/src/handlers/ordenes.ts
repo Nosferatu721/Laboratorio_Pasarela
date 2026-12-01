@@ -2,12 +2,12 @@ import { z } from 'zod';
 import { esReferencia } from '../domain/referencia';
 import { HttpError, json, leerJson, manejar, validar } from '../lib/http';
 import { crearOrden, obtenerOrdenConPolling, verificarOrden, vistaOrden } from '../servicios/ordenes';
-import { cedula, centavos, serial } from './esquemas';
+import { cedula, centavos } from './esquemas';
 
-const cuerpo = z.object({ cedula, serial, monto: centavos });
+const cuerpo = z.object({ cedula, monto: centavos });
 
 /**
- * POST /ordenes { cedula, serial, monto }
+ * POST /ordenes { cedula, monto }
  * Se vuelve a identificar al cliente (no se confía en un creditoId enviado por el
  * navegador). Crea la orden y el cobro DEUNA; responde con QR, código y enlace.
  */

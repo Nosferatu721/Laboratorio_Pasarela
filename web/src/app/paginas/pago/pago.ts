@@ -135,14 +135,13 @@ export class Pago implements OnInit {
   protected generarNuevo(): void {
     const o = this.orden();
     const cedula = this.sesion.cedula();
-    const serial = this.sesion.serial();
-    if (!o || !cedula || !serial) {
+    if (!o || !cedula) {
       void this.router.navigateByUrl('/');
       return;
     }
     this.generando.set(true);
     this.errorGenerar.set(null);
-    this.api.crearOrden(cedula, serial, o.monto).subscribe({
+    this.api.crearOrden(cedula, o.monto).subscribe({
       next: (nueva) => {
         this.generando.set(false);
         this.mensajeVerificacion.set(null);

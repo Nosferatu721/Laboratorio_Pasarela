@@ -10,7 +10,6 @@ export interface Credito {
   estadoId: number;
   tipoEquipo: 'CELULAR' | 'TV';
   equipo: string;
-  serial: string;
   tag: string;
   nombreCliente: string;
 }
@@ -20,7 +19,6 @@ interface FilaCredito {
   estado_id: number;
   tipo_equipo: 'CELULAR' | 'TV';
   equipo: string;
-  imei: string;
   tag: string;
   primer_nombre: string;
 }
@@ -36,11 +34,8 @@ interface FilaCuota {
   pago_acumulado_capital: string;
 }
 
-/** Igual que el boceto: sin espacios y en mayúsculas. */
-export const normalizarSerial = (s: string): string => s.trim().toUpperCase().replace(/\s+/g, '');
-
 const SELECT_CREDITO = `
-  SELECT c.id, c.estado_id, c.tipo_equipo, c.equipo, c.imei, c.tag, t.primer_nombre
+  SELECT c.id, c.estado_id, c.tipo_equipo, c.equipo, c.tag, t.primer_nombre
     FROM celya.credito c
     JOIN celya.tercero t ON t.id = c.tercero_id`;
 
@@ -49,24 +44,21 @@ const aCredito = (f: FilaCredito): Credito => ({
   estadoId: f.estado_id,
   tipoEquipo: f.tipo_equipo,
   equipo: f.equipo,
-  serial: f.imei,
   tag: f.tag,
   nombreCliente: f.primer_nombre,
 });
 
-/** Crédito activo (37) que coincide con cédula Y serial. `bloquear` = SELECT … FOR UPDATE. */
-export async function buscarCreditoActivo(
-  db: Db,
-  cedula: string,
-  serial: string,
-  bloquear = false,
-): Promise<Credito | undefined> {
+/**
+ * Crédito activo (37) de la cédula. Cada cliente tiene como máximo uno
+ * (UNIQUE uq_credito_activo_tercero). `bloquear` = SELECT … FOR UPDATE.
+ */
+export async function buscarCreditoActivo(db: Db, cedula: string, bloquear = false): Promise<Credito | undefined> {
   const f = await fila<FilaCredito>(
     db,
     `${SELECT_CREDITO}
-      WHERE t.numero_documento = ? AND c.imei = ? AND c.estado_id = ?
+      WHERE t.numero_documento = ? AND c.estado_id = ?
       ${bloquear ? 'FOR UPDATE' : ''}`,
-    [cedula, normalizarSerial(serial), ESTADO_ACTIVO],
+    [cedula, ESTADO_ACTIVO],
   );
   return f && aCredito(f);
 }

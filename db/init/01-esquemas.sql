@@ -54,7 +54,11 @@ CREATE TABLE celya.credito (
   numero_cuotas    SMALLINT UNSIGNED NOT NULL,
   fecha_creacion   DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP,
   fecha_cierre     DATETIME          NULL,                  -- cuando pasa a 38
+  -- Un cliente tiene como máximo un crédito activo (37): el portal lo busca solo por la cédula.
+  tercero_activo_id INT UNSIGNED
+    GENERATED ALWAYS AS (IF(estado_id = 37, tercero_id, NULL)) STORED,
   UNIQUE KEY uq_credito_imei (imei),
+  UNIQUE KEY uq_credito_activo_tercero (tercero_activo_id),
   KEY ix_credito_tercero (tercero_id, estado_id),
   CONSTRAINT fk_credito_tercero FOREIGN KEY (tercero_id) REFERENCES celya.tercero (id),
   CONSTRAINT fk_credito_estado  FOREIGN KEY (estado_id)  REFERENCES celya.estado (id),

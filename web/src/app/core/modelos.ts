@@ -6,7 +6,7 @@
 export type TipoEquipo = 'CELULAR' | 'TV';
 
 export interface Consulta {
-  credito: { id: number; equipo: string; tipoEquipo: TipoEquipo; serial: string };
+  credito: { id: number; equipo: string; tipoEquipo: TipoEquipo };
   cliente: { nombre: string };
   resumen: {
     vencido: number;

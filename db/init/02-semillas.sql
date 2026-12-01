@@ -8,13 +8,15 @@
 -- a su "hoy". Así los escenarios siguen valiendo con el tiempo; para
 -- recalcularlos, recrea la BD con scripts/reset-db.sh.
 --
--- Escenario      Cédula      IMEI / serial     Crédito  Esperado en la consulta
--- mora           9900001043  356938035643809   1043     2 cuotas vencidas: vencido 44,74 · saldo 178,96
--- (mismo cliente)9900001043  TV-CELYA-90127    1044     al día: vencido 0 · saldo 134,22
--- aldia          9900002210  TV-CELYA-88412    2210     al día: vencido 0 · próxima 22,37 · saldo 134,22
--- saldobajo      9900003105  356938035649912   3105     saldo 1,50 (permite pagar desde 0,01)
--- pagado         9900004000  356938035640001   4000     crédito en 38: "sin crédito activo"
--- sincredito     9900000000  (cualquiera)      —        no existe el tercero
+-- El portal identifica al cliente solo con la cédula: cada cliente tiene como
+-- máximo un crédito activo (lo garantiza uq_credito_activo_tercero).
+--
+-- Escenario      Cédula      Crédito  Equipo     Esperado en la consulta
+-- mora           9900001043  1043     celular    2 cuotas vencidas: vencido 44,74 · saldo 178,96
+-- aldia          9900002210  2210     Smart TV   al día: vencido 0 · próxima 22,37 · saldo 134,22
+-- saldobajo      9900003105  3105     celular    saldo 1,50 (permite pagar desde 0,01)
+-- pagado         9900004000  4000     celular    crédito en 38: "sin crédito activo"
+-- sincredito     9900000000  —        —          no existe el tercero
 -- =====================================================================
 
 -- El cliente mysql del entrypoint lee el archivo como latin1 si no se indica: sin esto,
@@ -33,7 +35,6 @@ INSERT INTO celya.tercero (id, numero_documento, primer_nombre, segundo_nombre, 
 
 INSERT INTO celya.credito (id, tercero_id, estado_id, tipo_equipo, equipo, imei, tag, valor_financiado, numero_cuotas, fecha_cierre) VALUES
   (1043, 1, 37, 'CELULAR', 'Samsung Galaxy A15', '356938035643809', 'PJ1043',                290.81, 13, NULL),
-  (1044, 1, 37, 'TV',      'Smart TV 32" HD',    'TV-CELYA-90127',  'CANDADO-TV-90127-0001', 290.81, 13, NULL),
   (2210, 2, 37, 'TV',      'Smart TV 43" UHD',   'TV-CELYA-88412',  'CANDADO-TV-88412-0001', 290.81, 13, NULL),
   (3105, 3, 37, 'CELULAR', 'Motorola Moto G24',  '356938035649912', 'PJ3105',                290.81, 13, NULL),
   (4000, 4, 38, 'CELULAR', 'Xiaomi Redmi 13C',   '356938035640001', 'PJ4000',                290.81, 13, NOW());
@@ -47,7 +48,6 @@ WITH RECURSIVE n (i) AS (
 ),
 c (credito_id, pagadas) AS (
   SELECT 1043, 5  UNION ALL
-  SELECT 1044, 7  UNION ALL
   SELECT 2210, 7  UNION ALL
   SELECT 3105, 12 UNION ALL
   SELECT 4000, 13

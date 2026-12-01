@@ -4,14 +4,14 @@ import { calcularResumen } from '../domain/resumen';
 import { fila, obtenerPool } from '../lib/db';
 import { HttpError, json, leerJson, manejar, validar } from '../lib/http';
 import { buscarCreditoActivo, cargarCuotas } from '../servicios/creditos';
-import { cedula, serial } from './esquemas';
+import { cedula } from './esquemas';
 
-const cuerpo = z.object({ cedula, serial });
+const cuerpo = z.object({ cedula });
 
 /**
- * POST /consulta { cedula, serial }
- * Resumen de deuda del crédito activo que coincide con la cédula y el IMEI/serial.
- * Responde lo mismo si la cédula no existe o si el serial no es suyo (no revela cuál falló).
+ * POST /consulta { cedula }
+ * Resumen de deuda del crédito activo de la cédula (cada cliente tiene como máximo uno).
+ * El IMEI/serial no se devuelve: el portal solo muestra el nombre del equipo.
  */
 export const handler = manejar(
   'consulta',
@@ -20,10 +20,10 @@ export const handler = manejar(
     ctx.referencia = datos.cedula;
     const pool = obtenerPool();
 
-    const credito = await buscarCreditoActivo(pool, datos.cedula, datos.serial);
+    const credito = await buscarCreditoActivo(pool, datos.cedula);
     const resumen = credito && calcularResumen(await cargarCuotas(pool, credito.id), hoyEcuador());
     if (!credito || !resumen?.rango) {
-      throw new HttpError(404, 'CREDITO_NO_ENCONTRADO', 'No encontramos un crédito activo con esa cédula e IMEI/serial.');
+      throw new HttpError(404, 'CREDITO_NO_ENCONTRADO', 'No encontramos un crédito activo con esa cédula.');
     }
 
     // Si hay una orden viva sin vencer, el portal puede retomarla en vez de crear otra.
@@ -36,7 +36,7 @@ export const handler = manejar(
 
     const { rango, ...deuda } = resumen;
     return json(200, {
-      credito: { id: credito.id, equipo: credito.equipo, tipoEquipo: credito.tipoEquipo, serial: credito.serial },
+      credito: { id: credito.id, equipo: credito.equipo, tipoEquipo: credito.tipoEquipo },
       cliente: { nombre: credito.nombreCliente },
       resumen: deuda,
       rango,

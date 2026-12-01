@@ -65,7 +65,7 @@ export class Monto {
     this.creando.set(true);
     this.errorServidor.set(null);
     this.sesion.montoElegido.set(v);
-    this.api.crearOrden(this.sesion.cedula()!, this.sesion.serial()!, v).subscribe({
+    this.api.crearOrden(this.sesion.cedula()!, v).subscribe({
       next: (orden) => void this.router.navigate(['/pago', orden.referencia]),
       error: (e: ErrorApi) => {
         this.creando.set(false);

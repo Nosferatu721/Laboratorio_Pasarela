@@ -14,7 +14,7 @@
 :root{
   --anden:#181816; --anden-texto:#c7c7c4; --anden-sep:#454542;
   --suelo:#f1f1f1; --panel:#ffffff; --tinta:#181816; --tinta-2:#555555; --tinta-3:#686868;
-  --borde:#dcdcdc; --borde-hover:#a6a6a6; --marcador-vacio:#b0b0b0;
+  --borde:#e1e1e1; --borde-hover:#a6a6a6; --marcador-vacio:#b0b0b0;
   --deshabilitado:#d8d8d8; --deshabilitado-texto:#555555; --riel:#e5e5e5;
   --linea:#ffd000; --linea-hover:#e8bc00; --linea-trazo:#9a7400; --linea-fuerte:#755600; --linea-tinte:#fff8d6; --linea-clara:#ffd000;
   --menta-fondo:#E7F7F6;
@@ -29,7 +29,7 @@ body{font-family:"Poppins",system-ui,sans-serif;font-size:16px;line-height:1.45;
 ::selection{background:var(--linea);color:var(--tinta)}
 a{color:var(--linea-fuerte);text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--anden);outline-offset:2px;border-radius:2px}
-.anden :focus-visible,.candado :focus-visible{outline-color:var(--linea)}
+.anden :focus-visible{outline-color:var(--linea)}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -109,7 +109,7 @@ h2{font-size:20px;line-height:1.25;font-weight:500}
 .form-campos{display:grid;gap:18px}
 .form-card .campo{gap:8px}
 .form-card .campo label{font-size:14px;font-weight:500;color:var(--tinta)}
-.form-card .campo input{height:52px;border:1px solid var(--borde);border-radius:var(--r-m);background:var(--suelo);padding:0 16px;font-size:16px;transition:background .18s}
+.form-card .campo input{height:52px;border:1px solid var(--borde);border-radius:16px;background:var(--suelo);padding:0 16px;font-size:16px;transition:background .18s}
 .form-card .campo input:focus{background:var(--panel);outline:1px solid var(--linea);outline-offset:0}
 .form-card .campo input[aria-invalid="true"]{border-color:var(--vencida);background:var(--panel)}
 .form-acciones{display:grid;gap:12px;margin-top:4px}
@@ -133,11 +133,12 @@ h2{font-size:20px;line-height:1.25;font-weight:500}
 
 .campo-monto{display:grid;gap:10px}
 .campo-monto label{font-size:16px;font-weight:500;color:var(--tinta)}
-.dinero-box{display:flex;align-items:center;gap:8px;height:68px;border:1px solid var(--borde);border-radius:var(--r-m);background:#fff;padding:0 18px}
-.dinero-box:focus-within{outline:1px solid var(--linea);outline-offset:0}
-.dinero-box.invalido{border-color:var(--vencida)}
-.dinero-box .simb{font-size:28px;font-weight:500;color:var(--tinta-2);user-select:none}
-.dinero-box input{all:unset;width:100%;font:500 36px "Poppins",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--tinta);caret-color:var(--anden)}
+/* Mismo campo que la cédula (.form-card .campo input): relleno gris, 52px, radio 16px. */
+.dinero-box{display:flex;align-items:center;gap:6px;height:52px;border:1px solid var(--borde);border-radius:16px;background:var(--suelo);padding:0 16px;transition:background .18s}
+.dinero-box:focus-within{background:var(--panel);outline:1px solid var(--linea);outline-offset:0}
+.dinero-box.invalido{border-color:var(--vencida);background:var(--panel)}
+.dinero-box .simb{font-size:16px;color:var(--tinta-2);user-select:none}
+.dinero-box input{all:unset;width:100%;min-width:0;font:400 16px "Poppins",system-ui,sans-serif;color:var(--tinta);caret-color:var(--anden)}
 .dinero-box input::placeholder{color:var(--tinta-3);font-weight:400}
 .dinero-box .moneda{font-size:14px;font-weight:500;color:var(--tinta-2);letter-spacing:.04em}
 .rango-ayuda{font-size:14px;color:var(--tinta-2);font-variant-numeric:tabular-nums}
@@ -186,11 +187,26 @@ dl.detalle dd{font-weight:500;text-align:right;font-variant-numeric:tabular-nums
 .verif li.ok{color:var(--tinta)}
 .verif li.ok .ck{background:var(--linea);border-color:var(--linea-trazo);color:var(--tinta)}
 .verif li.ahora .ck{border-color:var(--linea-trazo);border-top-color:transparent;animation:giro .9s linear infinite}
-.candado{display:flex;gap:16px;align-items:center;margin-top:20px;padding:18px 20px;border-radius:var(--r-m);background:var(--anden);color:#fff}
-.candado svg{width:34px;height:34px;color:var(--linea-clara)}
-.candado b{display:block;font-size:19px;font-weight:500}
-.candado span{color:var(--anden-texto);font-size:15px}
-.candado.malo{background:#7a1d1d}.candado.malo svg{color:#ffd2cc}.candado.malo span{color:#ffd9d4}
+/* Comprobante: boleto con perforación (opción B) */
+.boleto{background:var(--panel);border-radius:var(--r-l);position:relative;overflow:hidden}
+.boleto-arriba{padding:24px 24px 20px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.boleto-cab{display:flex;flex-wrap:wrap;gap:0 6px;font-size:14px;color:var(--tinta-2)}
+.boleto-cab h1{font-size:14px;line-height:inherit;font-weight:400;letter-spacing:0;color:inherit}
+.boleto-monto{font-size:40px;font-weight:500;letter-spacing:-.02em;line-height:1.1;margin-top:2px}
+.sello{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;background:var(--linea);font-size:13px;font-weight:500;white-space:nowrap}
+.sello svg.i{width:14px;height:14px;stroke-width:2.6}
+.corte{position:relative;height:22px}
+.corte::before{content:"";position:absolute;left:18px;right:18px;top:50%;border-top:2px dashed var(--riel)}
+.corte i{position:absolute;top:0;width:22px;height:22px;border-radius:50%;background:var(--suelo)}
+.corte i:first-child{left:-11px}.corte i:last-child{right:-11px}
+.boleto-abajo{padding:4px 24px 22px}
+.boleto-abajo dl.detalle{margin-top:0}
+/* Estado del equipo: aviso claro (como la opción C) */
+.candado{display:flex;gap:12px;align-items:center;margin-top:12px;padding:14px 16px;border-radius:var(--r-m);background:var(--linea-tinte);color:var(--tinta);font-size:14px}
+.candado svg{width:28px;height:28px;color:var(--linea-fuerte)}
+.candado b{display:block;font-size:15px;font-weight:500}
+.candado span{color:var(--tinta-2)}
+.candado.malo{background:var(--vencida-tinte)}.candado.malo svg{color:var(--vencida)}.candado.malo span{color:#9b1c1c}
 
 .barra-movil{display:none}
 
@@ -212,9 +228,10 @@ dl.detalle dd{font-weight:500;text-align:right;font-variant-numeric:tabular-nums
   .form-card{padding:26px 20px 24px;border-radius:8px}
   .resumen div{padding:12px 6px 0 0;min-width:0}
   .resumen dd{font-size:18px}
-  .dinero-box{height:60px;padding:0 14px}
-  .dinero-box input{font-size:30px;min-width:0}
   .monto-acc{display:none}
+  .boleto-arriba{flex-direction:column;align-items:flex-start;padding:20px 16px 16px}
+  .boleto-abajo{padding:4px 16px 18px}
+  .boleto-monto{font-size:34px}
   .barra-movil{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;align-items:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--borde);box-shadow:0 -6px 18px rgb(24 24 22 / .10)}
   .barra-movil .lbl{font-size:12px;font-weight:400;color:var(--tinta-2)}
   .barra-movil .monto-m{font-size:28px;font-weight:500;line-height:1.05;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
