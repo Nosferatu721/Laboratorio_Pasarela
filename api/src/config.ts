@@ -14,12 +14,12 @@ const esquema = z
     DEUNA_API_KEY: z.string().default(''),
     DEUNA_API_SECRET: z.string().default(''),
     DEUNA_POS: z.string().default(''),
-    /** "4" = QR + código de 6 dígitos (el sandbox no acepta "5"); "2" = QR + enlace. */
-    DEUNA_FORMAT: z.enum(['0', '1', '2', '3', '4', '5']).default('4'),
+    /** "2" = QR + enlace (hasta 720 min); "4" = QR + código de 6 dígitos, solo 3 min (el sandbox no acepta "5"). */
+    DEUNA_FORMAT: z.enum(['0', '1', '2', '3', '4', '5']).default('2'),
     /** Vacío = no se envía (el sandbox rechaza qrFormat). */
     DEUNA_QR_FORMAT: z.enum(['', 'pngQr300x300_bw_onlyPOS', 'svgQr300x300_color', 'svgQr300x300_bw']).default(''),
     /** Minutos de vida del cobro. Con format "3" o "4" se recorta a 3 (regla del sandbox). */
-    DEUNA_EXPIRED_MIN: z.coerce.number().int().min(1).max(720).default(10),
+    DEUNA_EXPIRED_MIN: z.coerce.number().int().min(1).max(720).default(20),
     DEUNA_TIMEOUT_MS: z.coerce.number().int().min(1000).default(8000),
 
     WEBHOOK_HEADER: z.string().min(1).max(50).default('x-celya-webhook'),

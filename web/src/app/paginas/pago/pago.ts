@@ -1,19 +1,25 @@
 import { Component, DestroyRef, type OnInit, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { type Subscription, interval, switchMap, timer } from 'rxjs';
+import { type Subscription, fromEvent, interval, switchMap, timer } from 'rxjs';
 import { Api } from '../../core/api';
 import { codigoLegible, formatear, reloj } from '../../core/dinero';
 import type { ErrorApi, Orden } from '../../core/modelos';
 import { Sesion } from '../../core/sesion';
 
-/** Cada cuánto el portal pregunta el estado de la orden a la Lambda. */
-const POLLING_MS = 3000;
 /**
- * Se sigue preguntando un rato después de que el código vence: en el sandbox el
- * webhook de DEUNA llegó entre 40 s y 9 min después del pago.
+ * Cada cuánto el portal pregunta el estado de la orden a la Lambda. Es largo a
+ * propósito, para no gastar invocaciones en AWS: el polling se pausa con la
+ * pestaña oculta, consulta en el acto al volver (p. ej. desde la app DEUNA) y
+ * «Ya pagué, verificar» consulta de inmediato.
  */
-const POLLING_TRAS_VENCER_MS = 10 * 60_000;
+const POLLING_MS = 60_000;
+/**
+ * Se sigue preguntando un rato después de que el cobro vence: la Lambda lo marca
+ * EXPIRADA 2 min después (si DEUNA no lo reporta pagado) y entonces se detiene.
+ */
+const POLLING_TRAS_VENCER_MS = 3 * 60_000;
+const ESTADOS_FINALES: readonly Orden['estado'][] = ['APLICADA', 'FALLIDA', 'ANULADA', 'EXPIRADA'];
 
 @Component({
   selector: 'app-pago',
@@ -60,15 +66,28 @@ export class Pago implements OnInit {
   protected readonly tiempo = computed(() => reloj(this.segundosRestantes()));
 
   protected readonly lead = computed(() => {
+    if (this.vencido()) return 'Este cobro venció. Genera uno nuevo para completar tu pago.';
     const conEnlace = !!this.orden()?.deeplink;
+    const conCodigo = !!this.orden()?.numericCode;
     if (this.movil) {
-      return conEnlace
-        ? 'Ve al enlace de pago DEUNA o ingresa el código de 6 dígitos en tu app.'
-        : 'Ingresa el código de 6 dígitos en tu app DEUNA o escanea el QR desde otro celular.';
+      if (conEnlace && conCodigo) return 'Ve al enlace de pago DEUNA o ingresa el código de 6 dígitos en tu app.';
+      if (conEnlace) return 'Abre el enlace de pago DEUNA o escanea el QR desde otro celular antes de que venza el cobro.';
+      if (conCodigo) return 'Ingresa el código de 6 dígitos en tu app DEUNA o escanea el QR desde otro celular.';
+      return 'Escanea el QR con tu app DEUNA antes de que venza el cobro.';
     }
-    return conEnlace
-      ? 'Escanea el QR, ingresa el código de 6 dígitos en tu app DEUNA o continúa por el enlace de pago.'
-      : 'Escanea el QR con tu app DEUNA o ingresa el código de 6 dígitos.';
+    if (conEnlace && conCodigo) return 'Escanea el QR, ingresa el código de 6 dígitos en tu app DEUNA o continúa por el enlace de pago.';
+    if (conEnlace) return 'Escanea el QR o abre el enlace de pago antes de que venza el cobro.';
+    if (conCodigo) return 'Escanea el QR con tu app DEUNA o ingresa el código de 6 dígitos.';
+    return 'Escanea el QR con tu app DEUNA antes de que venza el cobro.';
+  });
+
+  /** Instrucción del primer paso, según lo que trae el cobro (format "2" no trae código). */
+  protected readonly instruccion = computed(() => {
+    const o = this.orden();
+    const codigo = o?.numericCode ? ' o ingresa el código de 6 dígitos en tu app' : '';
+    if (o?.deeplink && this.movil) return `Toca «Ir al enlace de pago DEUNA»${codigo}.`;
+    if (o?.deeplink) return `Abre la app DEUNA y escanea el QR, o usa el enlace desde tu celular${codigo}.`;
+    return `Abre la app DEUNA y escanea el QR${codigo}.`;
   });
 
   ngOnInit(): void {
@@ -76,6 +95,26 @@ export class Pago implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.ahora.set(Date.now()));
     this.iniciarPolling();
+    // Con la pestaña oculta no se consulta; al volver se consulta en el acto.
+    if (typeof document !== 'undefined') {
+      fromEvent(document, 'visibilitychange')
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
+          if (document.hidden) {
+            this.polling?.unsubscribe();
+          } else if (this.debeConsultar()) {
+            this.iniciarPolling();
+          }
+        });
+    }
+  }
+
+  /** Falso cuando la orden quedó en un estado final o pasó la ventana tras vencer. */
+  private debeConsultar(): boolean {
+    const o = this.orden();
+    if (!o) return true;
+    if (ESTADOS_FINALES.includes(o.estado)) return false;
+    return !(o.expiraEn && Date.now() > new Date(o.expiraEn).getTime() + POLLING_TRAS_VENCER_MS);
   }
 
   private iniciarPolling(): void {
@@ -105,8 +144,7 @@ export class Pago implements OnInit {
       void this.router.navigate(['/listo', o.referencia], { replaceUrl: true });
       return;
     }
-    const tardeDeMas = o.expiraEn && Date.now() > new Date(o.expiraEn).getTime() + POLLING_TRAS_VENCER_MS;
-    if (o.estado === 'FALLIDA' || o.estado === 'ANULADA' || o.estado === 'EXPIRADA' || tardeDeMas) {
+    if (!this.debeConsultar()) {
       this.polling?.unsubscribe();
     }
   }
@@ -120,7 +158,7 @@ export class Pago implements OnInit {
         this.recibir(o);
         const r = o.verificacion.resultado;
         if (r === 'PENDIENTE' || r === 'ESPERA') {
-          this.mensajeVerificacion.set('Todavía no vemos tu pago en DEUNA. Si ya pagaste, espera unos segundos: esta página se actualiza sola.');
+          this.mensajeVerificacion.set('Todavía no vemos tu pago en DEUNA. Si ya pagaste, vuelve a verificar en unos segundos o espera: esta página se actualiza cada minuto.');
         } else if (r === 'ERROR_DEUNA') {
           this.mensajeVerificacion.set('No pudimos consultar a DEUNA en este momento. Intenta de nuevo en unos segundos.');
         }

@@ -19,7 +19,7 @@ Antes, levanta la Lambda: `cd ../api && npm run dev`.
 |---|---|---|
 | `/` | `paginas/identificacion` | Cédula + IMEI/serial → `POST /consulta`. En desarrollo muestra botones con los datos de prueba |
 | `/monto` | `paginas/monto` | Resumen (vencido, próxima cuota, saldo) y «Valor a pagar» con el rango de la API → `POST /ordenes` |
-| `/pago/:ref` | `paginas/pago` | QR, código de 6 dígitos, reloj, «Ya pagué, verificar». Consulta `GET /ordenes/:ref` cada 3 s |
+| `/pago/:ref` | `paginas/pago` | QR, enlace (y código de 6 dígitos si el formato lo trae), reloj, «Ya pagué, verificar». Consulta `GET /ordenes/:ref` cada 60 s, solo con la pestaña visible |
 | `/listo/:ref` | `paginas/listo` | «Pago aplicado», estado del candado y comprobante, con el saldo actualizado |
 
 - `core/api.ts`: cliente de la Lambda; normaliza los errores en `{ status, codigo, mensaje }`.
@@ -31,5 +31,6 @@ Antes, levanta la Lambda: `cd ../api && npm run dev`.
 
 - La referencia va en la URL (`/pago/:ref`): si el cliente recarga, el cobro se recupera desde la Lambda.
 - Nunca se muestra «Pago aplicado» sin que la Lambda diga `APLICADA`, es decir, sin verificarlo con DEUNA.
-- El polling sigue 10 minutos después de que vence el código, porque el webhook del sandbox llegó con hasta 9 minutos de retraso.
+- El polling es de 60 s para ahorrar invocaciones en AWS (~23 por orden de 20 min). Se pausa con la pestaña oculta y consulta en el acto al volver (el cliente regresa de la app DEUNA); «Ya pagué, verificar» consulta de inmediato.
+- Sigue 3 minutos después de que vence el cobro: la Lambda lo marca `EXPIRADA` 2 minutos después si DEUNA no lo reporta pagado. Como el polling confirma con `/payment/info`, el retraso del webhook no importa.
 - Con `DEUNA_FORMAT=4` no hay enlace de pago: el botón «Ir al enlace de pago DEUNA» solo aparece si la orden trae `deeplink`.

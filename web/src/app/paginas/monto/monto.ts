@@ -27,10 +27,6 @@ export class Monto {
   protected readonly creando = signal(false);
 
   protected readonly valor = computed(() => leerMonto(this.texto()));
-  protected readonly valorMovil = computed(() => {
-    const v = this.valor();
-    return v !== null && Number.isFinite(v) && v > 0 ? formatear(v) : formatear(0);
-  });
   protected readonly saldoBajo = this.c.resumen.saldoTotal < MINIMO_GENERAL;
 
   /** Si ya hay un cobro DEUNA vigente para este crédito, se ofrece retomarlo. */

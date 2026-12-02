@@ -72,8 +72,8 @@ Con `DEUNA_MODE=mock` (por defecto) no se llama a DEUNA: un DEUNA simulado respo
 | Endpoint | Qué hace |
 |---|---|
 | `POST /consulta` `{cedula}` | Resumen de deuda (vencido, próxima cuota, saldo), rango permitido y orden pendiente si la hay. Responde 404 `CREDITO_NO_ENCONTRADO` si la cédula no tiene un crédito activo. |
-| `POST /ordenes` `{cedula, monto}` | Identifica de nuevo al cliente, valida el monto (422 fuera de rango), anula la orden viva anterior y pide el cobro a DEUNA (`format "5"`, QR dinámico). Responde 201 con QR, código y enlace, o 502 si DEUNA falla. |
-| `GET /ordenes/{ref}` | Estado para el polling del portal. Si sigue PENDIENTE (≥ 15 s y sin consulta en los últimos 10 s), consulta `/payment/info` como respaldo del webhook. `codigoExpiraEn` marca cuándo vence el código de 6 dígitos (3 min fijos, aunque el QR dure más). |
+| `POST /ordenes` `{cedula, monto}` | Identifica de nuevo al cliente, valida el monto (422 fuera de rango), anula la orden viva anterior y pide el cobro a DEUNA (`DEUNA_FORMAT`, por defecto `"2"`: QR dinámico + enlace, 20 min). Responde 201 con QR y enlace (y código si el formato lo trae), o 502 si DEUNA falla. |
+| `GET /ordenes/{ref}` | Estado para el polling del portal. Si sigue PENDIENTE (≥ 15 s y sin consulta en los últimos 10 s), consulta `/payment/info` como respaldo del webhook. `codigoExpiraEn` marca cuándo vence el código de 6 dígitos (3 min fijos, aunque el QR dure más); con `format "2"` es `null`. El portal llama cada 60 s. |
 | `POST /ordenes/{ref}/verificar` | «Ya pagué»: consulta `/payment/info` de inmediato (máximo una vez cada 3 s) y devuelve también el resultado de la verificación. |
 | `POST /webhook/deuna` | Aviso de DEUNA. 401 sin el header `WEBHOOK_HEADER` correcto; 503 si DEUNA no responde al verificar (DEUNA reintenta). |
 | `POST /mock/deuna/pagar` | Solo en modo mock: simula que el cliente pagó en la app y devuelve el payload del webhook. |
@@ -135,8 +135,8 @@ La documentación oficial está en el portal de negocios de DEUNA (`/sb/document
 **Reglas del sandbox que la documentación no menciona** (respuesta 400 observada el 2026-11-30):
 
 - No acepta `qrFormat` ni `callbackUrl`: `property qrFormat should not exist`. La Lambda no los envía (`DEUNA_QR_FORMAT` vacío) y el QR llega en el formato por defecto.
-- `format "5"` no está disponible. Por defecto se usa `DEUNA_FORMAT=4` (QR + código de 6 dígitos); `2` da QR + enlace.
-- Con `format` `"3"` o `"4"`, `expiredTime` no puede pasar de 3 minutos. La Lambda lo recorta sola, así que el cobro completo dura 3 minutos.
+- `format "5"` no está disponible. Por defecto se usa `DEUNA_FORMAT=2` (QR + enlace) con `DEUNA_EXPIRED_MIN=20`; `4` da QR + código de 6 dígitos.
+- Con `format` `"3"` o `"4"`, `expiredTime` no puede pasar de 3 minutos. La Lambda lo recorta sola, así que con código el cobro completo dura 3 minutos. Por eso se usa `2` (2026-12-02).
 - `payment/info` responde **`NOT_FOUND`** mientras el cobro no se paga, no `PENDING` (confirmado con DEUNA). La Lambda trata los dos igual: no aplica nada y espera.
 - Las respuestas exitosas llegan con **HTTP 201**, no 200. El cliente acepta cualquier 2xx.
 - En `payment/info`, `amount` llega como **texto** (`"2"`); en el webhook, como número. La Lambda acepta ambos.
@@ -154,7 +154,7 @@ cd api && npm run dev      # Lambda en :3100 (mock o sandbox, según .env)
 cd web && npm start        # portal en http://localhost:4200 (proxy /api → :3100)
 ```
 
-Flujo: identificación → monto → pago (QR + código, polling cada 3 s, «Ya pagué, verificar») → confirmación con el estado del candado. En modo mock, el pago se simula con `cd api && npm run simular -- <ref>`. En sandbox, se paga en el centro de pruebas de DEUNA.
+Flujo: identificación → monto → pago (QR + enlace, polling cada 60 s que se pausa con la pestaña oculta y consulta al volver, «Ya pagué, verificar») → confirmación con el estado del candado. En modo mock, el pago se simula con `cd api && npm run simular -- <ref>`. En sandbox, se paga en el centro de pruebas de DEUNA.
 
 ## Estructura
 

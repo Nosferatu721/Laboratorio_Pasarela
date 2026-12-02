@@ -1,25 +1,15 @@
 <section class="contenedor" aria-labelledby="t-monto">
-  <div class="pantalla-centrada monto-wrap">
-    <div>
-      <h1 id="t-monto" tabindex="-1">Hola, {{ c.cliente.nombre }}</h1>
-      <p class="sub">
-        Crédito {{ c.credito.id }}&nbsp;<span class="pt" aria-hidden="true"></span> {{ c.credito.equipo }}
-      </p>
-    </div>
-
-    @if (pendiente; as p) {
-      <div class="aviso">
-        <svg class="i"><use href="#i-reloj" /></svg>
-        <span
-          >Ya tienes un código de pago vigente ({{ p.restante }} restantes).
-          <a [routerLink]="['/pago', p.referencia]">Ir al pago</a> o genera uno nuevo abajo.</span
-        >
+  <div class="monto-grid">
+    <div class="monto-info">
+      <div>
+        <h1 id="t-monto" tabindex="-1">Hola, {{ c.cliente.nombre }}</h1>
+        <p class="sub">
+          Crédito {{ c.credito.id }}&nbsp;<span class="pt" aria-hidden="true"></span> {{ c.credito.equipo }}
+        </p>
       </div>
-    }
 
-    <div class="panel monto-panel">
-      <dl class="resumen">
-        <div [class.v]="c.resumen.vencido > 0">
+      <dl class="lista-res">
+        <div class="fila-r" [class.v]="c.resumen.vencido > 0">
           <dt>Vencido</dt>
           <dd>
             {{ fmt(c.resumen.vencido) }}
@@ -30,7 +20,7 @@
             }}</small>
           </dd>
         </div>
-        <div>
+        <div class="fila-r">
           <dt>Próxima cuota</dt>
           <dd>
             {{ c.resumen.proximaCuota ? fmt(c.resumen.proximaCuota.valor) : '—' }}
@@ -50,11 +40,24 @@
       } @else if (c.resumen.vencido === 0) {
         <div class="aviso">
           <svg class="i"><use href="#i-check" /></svg>
-          <span>Estás al día. Puedes abonar el valor que prefieras hasta tu saldo total.</span>
+          <span>Estás al día.</span>
         </div>
       }
 
-      <form novalidate (submit)="$event.preventDefault(); generar(valorInput)">
+      @if (pendiente; as p) {
+        <div class="aviso">
+          <svg class="i"><use href="#i-reloj" /></svg>
+          <span
+            >Ya tienes un cobro vigente ({{ p.restante }} restantes).
+            <a [routerLink]="['/pago', p.referencia]">Ir al pago</a> o genera uno nuevo.</span
+          >
+        </div>
+      }
+    </div>
+
+    <section class="monto-card" aria-labelledby="t-tu-pago">
+      <h2 id="t-tu-pago">Tu pago</h2>
+      <form class="monto-form" novalidate (submit)="$event.preventDefault(); generar(valorInput)">
         <div class="campo-monto">
           <label for="valor-pagar">Valor a pagar</label>
           <div class="dinero-box" [class.invalido]="error()">
@@ -69,7 +72,7 @@
               [value]="texto()"
               (input)="escribir(valorInput)"
               [attr.aria-invalid]="error() ? 'true' : 'false'"
-              aria-describedby="rango-ayuda valor-error"
+              [attr.aria-describedby]="error() ? 'rango-ayuda valor-error' : 'rango-ayuda'"
             />
             <span class="moneda" aria-hidden="true">USD</span>
           </div>
@@ -87,38 +90,23 @@
         </div>
 
         @if (errorServidor(); as msg) {
-          <div class="aviso malo" role="alert" style="margin-top: 16px">
+          <div class="aviso malo" role="alert">
             <svg class="i"><use href="#i-alerta" /></svg><span>{{ msg }}</span>
           </div>
         }
 
-        <div class="monto-acc" style="margin-top: 24px">
-          <button type="button" class="btn-texto" (click)="cambiarDatos()">
-            <svg class="i" style="width: 18px; height: 18px"><use href="#i-atras" /></svg>Cambiar datos
-          </button>
-          <button class="btn" type="submit" [disabled]="creando()">
-            @if (creando()) {
-              <span class="giro"></span>Generando…
-            } @else {
-              Generar QR de pago
-            }
-          </button>
-        </div>
+        <button class="btn ancho" type="submit" [disabled]="creando()">
+          @if (creando()) {
+            <span class="giro"></span>Generando…
+          } @else {
+            Generar QR de pago
+          }
+        </button>
 
-        <div class="barra-movil">
-          <div>
-            <div class="lbl">Valor a pagar</div>
-            <div class="monto-m">{{ valorMovil() }}</div>
-          </div>
-          <button class="btn" type="submit" [disabled]="creando()">
-            @if (creando()) {
-              <span class="giro"></span>
-            } @else {
-              Generar QR
-            }
-          </button>
-        </div>
+        <button type="button" class="btn-texto monto-volver" (click)="cambiarDatos()">
+          <svg class="i" style="width: 18px; height: 18px"><use href="#i-atras" /></svg>Cambiar datos
+        </button>
       </form>
-    </div>
+    </section>
   </div>
 </section>
