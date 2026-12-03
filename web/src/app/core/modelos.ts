@@ -34,6 +34,8 @@ export interface Orden {
   candado: { accion: 'ACTIVAR' | 'INACTIVAR'; expiraEn: string | null } | null;
   creditoPagado: boolean;
   deunaTransactionId: string | null;
+  /** transferNumber de DEUNA del pago aplicado. */
+  numeroTransferencia: string | null;
   detalleError: string | null;
 }
 

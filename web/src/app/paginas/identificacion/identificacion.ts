@@ -1,6 +1,7 @@
 import { Component, inject, isDevMode, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Api } from '../../core/api';
+import { CONTACTO_CELYA } from '../../core/contacto';
 import { enmascararCedula } from '../../core/dinero';
 import type { ErrorApi } from '../../core/modelos';
 import { Sesion } from '../../core/sesion';
@@ -17,6 +18,8 @@ const DATOS_PRUEBA = [
 @Component({
   selector: 'app-identificacion',
   templateUrl: './identificacion.html',
+  // Ocupa todo el alto de <main> para que el fondo de la portada llegue al pie.
+  host: { class: 'pagina-llena' },
 })
 export class Identificacion {
   private readonly api = inject(Api);
@@ -27,6 +30,9 @@ export class Identificacion {
   protected readonly errorCedula = signal<string | null>(null);
   protected readonly errorConsulta = signal<string | null>(null);
   protected readonly consultando = signal(false);
+  /** La cédula no tiene crédito activo: se muestran los canales de atención. */
+  protected readonly sinCredito = signal(false);
+  protected readonly contacto = CONTACTO_CELYA;
   protected readonly datosPrueba = isDevMode() ? DATOS_PRUEBA : [];
 
   protected escribirCedula(input: HTMLInputElement): void {
@@ -34,12 +40,14 @@ export class Identificacion {
     this.cedula.set(input.value);
     this.errorCedula.set(null);
     this.errorConsulta.set(null);
+    this.sinCredito.set(false);
   }
 
   protected usarDatos(cedula: string): void {
     this.cedula.set(cedula);
     this.errorCedula.set(null);
     this.errorConsulta.set(null);
+    this.sinCredito.set(false);
   }
 
   protected consultar(cedulaInput: HTMLInputElement): void {
@@ -49,6 +57,7 @@ export class Identificacion {
     if (this.errorCedula()) return cedulaInput.focus();
 
     this.consultando.set(true);
+    this.sinCredito.set(false);
     this.api.consultar(ced).subscribe({
       next: (consulta) => {
         this.sesion.guardar(ced, consulta);
@@ -56,9 +65,11 @@ export class Identificacion {
       },
       error: (e: ErrorApi) => {
         this.consultando.set(false);
+        const sinCredito = e.codigo === 'CREDITO_NO_ENCONTRADO';
+        this.sinCredito.set(sinCredito);
         this.errorConsulta.set(
-          e.codigo === 'CREDITO_NO_ENCONTRADO'
-            ? `No encontramos un crédito activo con la cédula ${enmascararCedula(ced)}. Revisa el número o comunícate con Celya.`
+          sinCredito
+            ? `No encontramos un crédito activo con la cédula ${enmascararCedula(ced)}. Revisa el número o comunícate con Celya:`
             : e.mensaje,
         );
         cedulaInput.focus();

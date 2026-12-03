@@ -1,17 +1,9 @@
 import { timingSafeEqual } from 'node:crypto';
-import { z } from 'zod';
 import { config } from '../config';
 import { ErrorDeuna } from '../lib/deuna';
 import { HttpError, json, leerJson, manejar, validar } from '../lib/http';
 import { confirmarPago } from '../servicios/confirmacion';
-
-// Solo se exige lo que se usa; el resto del payload se guarda tal cual en la bitácora.
-// amount no se usa (el monto se verifica con /payment/info), así que no se exige su tipo.
-const cuerpo = z.looseObject({
-  status: z.string(),
-  idTransaction: z.string().min(1).max(36),
-  internalTransactionReference: z.string().min(1).max(36),
-});
+import { cuerpoWebhook } from './esquemas';
 
 function tokenValido(recibido: string | undefined, esperado: string): boolean {
   if (!esperado || !recibido) return false;
@@ -36,7 +28,7 @@ export const handler = manejar(
     if (!tokenValido(event.headers[cfg.WEBHOOK_HEADER.toLowerCase()], cfg.WEBHOOK_TOKEN)) {
       throw new HttpError(401, 'NO_AUTORIZADO', 'Header de autenticación inválido.');
     }
-    const payload = validar(cuerpo, leerJson(event));
+    const payload = validar(cuerpoWebhook, leerJson(event));
     ctx.referencia = payload.internalTransactionReference;
 
     if (payload.status !== 'SUCCESS') {

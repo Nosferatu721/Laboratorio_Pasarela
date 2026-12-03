@@ -24,7 +24,7 @@ export class Sesion {
   /** Terminación del adjetivo: "habilitado" (el celular) / "habilitada" (la TV). */
   readonly terminacion = computed(() => (this.consulta()?.credito.tipoEquipo === 'TV' ? 'a' : 'o'));
 
-  /** Último monto elegido (centavos), para «Cambiar el monto» y «Generar nuevo código». Solo en memoria. */
+  /** Último monto elegido (centavos): Monto lo vuelve a mostrar al regresar de Pago. Solo en memoria. */
   readonly montoElegido = signal<number | null>(null);
 
   guardar(cedula: string, consulta: Consulta): void {

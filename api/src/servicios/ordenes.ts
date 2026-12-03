@@ -92,8 +92,12 @@ export async function crearOrden(datos: { cedula: string; monto: Centavos }): Pr
   return (await cargarOrden(obtenerPool(), ref))!;
 }
 
-/** Pausa mínima entre dos verificaciones manuales de la misma orden. */
-const VERIFICAR_CADA_S = 3;
+/**
+ * Pausa mínima entre dos verificaciones manuales de la misma orden (igual a la espera
+ * del botón en el portal). Cuenta desde la última consulta a /payment/info, sea de
+ * «verificar» o del polling: comparten ultima_consulta_en.
+ */
+const VERIFICAR_CADA_S = 30;
 
 /**
  * Toma el turno para consultar /payment/info. El UPDATE condicional hace de
@@ -181,6 +185,8 @@ export interface VistaOrden {
   creditoPagado: boolean;
   /** Solo para pruebas del laboratorio (Bruno, webhook simulado). En producción no se expondría. */
   deunaTransactionId: string | null;
+  /** transferNumber de DEUNA del pago aplicado (celuya.notificacionrecaudodv); null si no está APLICADA. */
+  numeroTransferencia: string | null;
   detalleError: string | null;
 }
 
@@ -188,14 +194,21 @@ const VIGENCIA_CODIGO_MS = 3 * 60_000;
 
 /** Lo que ve el portal de una orden. */
 export async function vistaOrden(orden: FilaOrden): Promise<VistaOrden> {
-  const candado =
-    orden.estado === 'APLICADA'
-      ? await fila<{ accion: 'ACTIVAR' | 'INACTIVAR'; expira_en: string | null }>(
+  const aplicada = orden.estado === 'APLICADA';
+  const [candado, pago] = aplicada
+    ? await Promise.all([
+        fila<{ accion: 'ACTIVAR' | 'INACTIVAR'; expira_en: string | null }>(
           obtenerPool(),
           `SELECT accion, expira_en FROM celuya.candado_log WHERE orden_id = ? ORDER BY id DESC LIMIT 1`,
           [orden.id],
-        )
-      : undefined;
+        ),
+        fila<{ transfer_number: string | null }>(
+          obtenerPool(),
+          `SELECT transfer_number FROM celuya.notificacionrecaudodv WHERE orden_id = ? ORDER BY id DESC LIMIT 1`,
+          [orden.id],
+        ),
+      ])
+    : [undefined, undefined];
   const vigente = orden.estado === 'PENDIENTE';
   return {
     referencia: orden.internal_ref,
@@ -210,6 +223,7 @@ export async function vistaOrden(orden: FilaOrden): Promise<VistaOrden> {
     candado: candado ? { accion: candado.accion, expiraEn: sqlAIso(candado.expira_en) } : null,
     creditoPagado: candado?.accion === 'INACTIVAR',
     deunaTransactionId: orden.deuna_transaction_id,
+    numeroTransferencia: pago?.transfer_number || null,
     detalleError: orden.detalle_error,
   };
 }

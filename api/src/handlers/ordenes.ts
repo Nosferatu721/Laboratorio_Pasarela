@@ -1,10 +1,7 @@
-import { z } from 'zod';
 import { esReferencia } from '../domain/referencia';
 import { HttpError, json, leerJson, manejar, validar } from '../lib/http';
 import { crearOrden, obtenerOrdenConPolling, verificarOrden, vistaOrden } from '../servicios/ordenes';
-import { cedula, centavos } from './esquemas';
-
-const cuerpo = z.object({ cedula, monto: centavos });
+import { cuerpoCrearOrden } from './esquemas';
 
 /**
  * POST /ordenes { cedula, monto }
@@ -14,7 +11,7 @@ const cuerpo = z.object({ cedula, monto: centavos });
 export const crear = manejar(
   'crearOrden',
   async (event, ctx) => {
-    const datos = validar(cuerpo, leerJson(event));
+    const datos = validar(cuerpoCrearOrden, leerJson(event));
     ctx.referencia = datos.cedula;
     const orden = await crearOrden(datos);
     ctx.referencia = orden.internal_ref;

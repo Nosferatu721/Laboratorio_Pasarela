@@ -64,6 +64,15 @@ functions:
     handler: src/handlers/mock.pagar
     events:
       - httpApi: { method: POST, path: /mock/deuna/pagar }
+  # Swagger UI (GET /docs) y el contrato OpenAPI que lee (GET /openapi.json).
+  docs:
+    handler: src/handlers/docs.ui
+    events:
+      - httpApi: { method: GET, path: /docs }
+  openapi:
+    handler: src/handlers/docs.spec
+    events:
+      - httpApi: { method: GET, path: /openapi.json }
 
 plugins:
   - serverless-offline

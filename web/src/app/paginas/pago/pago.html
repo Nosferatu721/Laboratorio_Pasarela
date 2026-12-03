@@ -1,6 +1,7 @@
 <section class="contenedor" aria-labelledby="t-pago">
   <div class="pantalla-pago">
-    <h1 id="t-pago" tabindex="-1">Paga con la app DEUNA</h1>
+    <!-- Con la tarjeta, el título lo muestra la banda carbón; el h1 sigue ahí para el foco y los lectores de pantalla. -->
+    <h1 id="t-pago" tabindex="-1" [class.sr]="conTarjeta()">Paga con la app DEUNA</h1>
 
     @if (errorCarga(); as msg) {
       <div class="aviso malo" role="alert" style="margin-top: 24px">
@@ -8,8 +9,6 @@
       </div>
       <div class="acciones"><a class="btn sec" routerLink="/" style="text-decoration: none">Volver al inicio</a></div>
     } @else if (orden(); as o) {
-      <p class="sub">{{ lead() }}</p>
-
       @if (o.estado === 'FALLIDA') {
         <div class="aviso malo" role="alert" style="margin-top: 24px">
           <svg class="i"><use href="#i-alerta" /></svg>
@@ -27,105 +26,127 @@
           <div class="acciones"><a class="btn" routerLink="/monto" style="text-decoration: none">Ir al monto</a></div>
         }
       } @else {
-        <article class="pago-card" [class.qr-vencido]="vencido()">
-          <div class="pago-grid">
-            <div class="qr-col">
-              <div class="qr" [class.vencido]="vencido()">
-                @if (o.qr) {
-                  <img [src]="o.qr" alt="Código QR para pagar con DEUNA" width="224" height="224" />
-                } @else {
-                  <span class="cargando"></span>
-                }
-                @if (vencido()) {
-                  <div class="tapa"><svg class="i" style="width: 30px; height: 30px; margin: 0 auto"><use href="#i-reloj" /></svg>Cobro vencido</div>
-                }
-              </div>
-              @if (!vencido()) {
-                <span class="reloj-pill" [class.urgente]="segundosRestantes() <= 30">
-                  <svg class="i"><use href="#i-reloj" /></svg>
-                  <span
-                    >Vence en
-                    <b [attr.aria-label]="tiempo()"
-                      >@for (c of tiempo().split(''); track $index) {<span [class.dig]="c !== ':'" aria-hidden="true">{{ c }}</span>}</b
-                    ></span
-                  >
-                </span>
-              }
-            </div>
-
-            <div class="pago-der">
-              <div class="valor">
-                <div class="lbl-dato">Valor a pagar</div>
-                <div class="grande">{{ fmt(o.monto) }}</div>
-              </div>
-
-              @if (!vencido() && o.deeplink) {
-                <a class="btn ancho pago-enlace" [href]="o.deeplink" target="_blank" rel="noopener"
-                  ><svg class="i"><use href="#i-externo" /></svg><span>Ir al enlace de pago DEUNA</span></a
-                >
-              }
-
-              @if (o.numericCode) {
-                <div class="codigo-deuna" [class.vencido]="vencido() || segundosRestantes() <= 0">
-                  <div>
-                    <span class="cod-lbl">Código de pago en app DEUNA</span>
-                    <span class="cod-num">{{ codigoLegible(o.numericCode) }}</span>
-                  </div>
-                  <button type="button" class="btn-copiar-cod" [disabled]="vencido() || segundosRestantes() <= 0" (click)="copiar(o.numericCode)">
-                    <svg class="i" style="width: 16px; height: 16px"><use href="#i-copiar" /></svg><span>{{ copiado() ? 'Copiado' : 'Copiar' }}</span>
-                  </button>
-                </div>
-              }
-
-              <ol class="instr">
-                <li>{{ instruccion() }}</li>
-                <li>Revisa que el valor sea el mismo.</li>
-                <li>Confirma el pago. Esta página se actualiza sola.</li>
-              </ol>
+        <article class="pago-c">
+          <div class="banda">
+            <div>
+              <small aria-hidden="true">Paga con la app DEUNA</small>
+              <div class="monto-g"><span class="sr">Valor a pagar: </span>{{ fmt(o.monto) }}</div>
             </div>
           </div>
 
-          <div class="pago-pie">
-            <div class="pago-estado" aria-live="polite">
-              @if (!vencido()) {
-                <p class="espera"><span class="latido"></span>Esperando tu pago en DEUNA…</p>
-              } @else {
-                <div class="aviso malo">
-                  <svg class="i"><use href="#i-alerta" /></svg>
-                  @if (o.estado === 'PENDIENTE') {
-                    <span>Este cobro venció y ya no recibe pagos. Si alcanzaste a pagar, verifícalo; si no, genera uno nuevo.</span>
+          <div class="cuerpo">
+            <div class="medios">
+              <div class="qr-col">
+                <div class="qr" [class.vencido]="vencido()">
+                  @if (o.qr) {
+                    <img [src]="o.qr" alt="Código QR para pagar con DEUNA" width="224" height="224" />
                   } @else {
-                    <span>Este cobro venció y ya no recibe pagos. Genera uno nuevo para continuar.</span>
+                    <span class="cargando"></span>
+                  }
+                  @if (vencido()) {
+                    <div class="tapa"><svg class="i" style="width: 30px; height: 30px; margin: 0 auto"><use href="#i-reloj" /></svg>Cobro vencido</div>
                   }
                 </div>
-              }
-              @if (mensajeVerificacion(); as msg) {
-                <p class="nota">{{ msg }}</p>
-              }
-              @if (errorGenerar(); as msg) {
-                <div class="aviso malo" role="alert"><svg class="i"><use href="#i-alerta" /></svg><span>{{ msg }}</span></div>
-              }
+                @if (!vencido()) {
+                  <span class="reloj-pill" [class.urgente]="segundosRestantes() <= 30">
+                    <svg class="i" aria-hidden="true"><use href="#i-reloj" /></svg>
+                    <span
+                      >Vence en
+                      <b [attr.aria-label]="tiempo()"
+                        >@for (c of tiempo().split(''); track $index) {<span [class.dig]="c !== ':'" aria-hidden="true">{{ c }}</span>}</b
+                      ></span
+                    >
+                  </span>
+                }
+              </div>
+
+              <div class="medios-der">
+                <ol class="instr">
+                  <li>{{ instruccion() }}</li>
+                  <li>Revisa que el valor sea el mismo.</li>
+                  <li>Confirma el pago. Esta página se actualiza sola.</li>
+                </ol>
+
+                @if (o.numericCode) {
+                  <div class="codigo-deuna" [class.vencido]="vencido() || segundosRestantes() <= 0">
+                    <div>
+                      <span class="cod-lbl">Código de pago en app DEUNA</span>
+                      <span class="cod-num">{{ codigoLegible(o.numericCode) }}</span>
+                    </div>
+                    <button type="button" class="btn-copiar-cod" [disabled]="vencido() || segundosRestantes() <= 0" (click)="copiar(o.numericCode)">
+                      <svg class="i" style="width: 16px; height: 16px"><use href="#i-copiar" /></svg><span>{{ copiado() ? 'Copiado' : 'Copiar' }}</span>
+                    </button>
+                  </div>
+                }
+
+                @if (!vencido() && o.deeplink) {
+                  <a class="btn ancho pago-enlace" [href]="o.deeplink" target="_blank" rel="noopener"
+                    ><svg class="i"><use href="#i-externo" /></svg><span>Ir al enlace de pago DEUNA</span></a
+                  >
+                }
+              </div>
             </div>
 
-            <div class="pago-acc">
-              @if (vencido()) {
-                <button class="btn" type="button" [disabled]="generando()" (click)="generarNuevo()">
-                  @if (generando()) {
-                    <span class="giro"></span>Generando…
-                  } @else {
-                    {{ o.numericCode ? 'Generar nuevo QR y código' : 'Generar nuevo cobro' }}
-                  }
-                </button>
-              }
-              @if (o.estado === 'PENDIENTE') {
-                <button class="btn sec" type="button" [disabled]="verificando()" (click)="verificar()">
-                  @if (verificando()) {
-                    <span class="giro"></span>Verificando…
-                  } @else {
-                    Ya pagué, verificar
-                  }
-                </button>
-              }
+            <div class="pie-c">
+              <div class="pago-estado" aria-live="polite">
+                @if (!vencido()) {
+                  <p class="espera"><span class="latido"></span>Esperando tu pago en DEUNA…</p>
+                } @else {
+                  <div class="aviso malo">
+                    <svg class="i"><use href="#i-alerta" /></svg>
+                    @if (o.estado === 'PENDIENTE') {
+                      <span>Este cobro venció y ya no recibe pagos. Si alcanzaste a pagar, verifícalo; si no, genera uno nuevo.</span>
+                    } @else {
+                      <span>Este cobro venció y ya no recibe pagos. Genera uno nuevo para continuar.</span>
+                    }
+                  </div>
+                }
+                @if (mensajeVerificacion(); as msg) {
+                  <p class="nota">{{ msg }}</p>
+                }
+                @if (errorGenerar(); as msg) {
+                  <div class="aviso malo" role="alert"><svg class="i"><use href="#i-alerta" /></svg><span>{{ msg }}</span></div>
+                }
+              </div>
+
+              <div class="pago-acc">
+                @if (vencido()) {
+                  <button class="btn" type="button" [disabled]="generando()" (click)="generarNuevo()">
+                    @if (generando()) {
+                      <span class="giro"></span>Generando…
+                    } @else {
+                      {{ o.numericCode ? 'Generar nuevo QR y código' : 'Generar nuevo cobro' }}
+                    }
+                  </button>
+                }
+                @if (o.estado === 'PENDIENTE') {
+                  <button class="btn sec" type="button" [disabled]="verificando() || esperaVerificar()" (click)="verificar()">
+                    @if (verificando()) {
+                      <span class="giro"></span>Verificando…
+                    } @else if (esperaVerificar(); as t) {
+                      <span
+                        >Verificar de nuevo en
+                        <b class="cuenta" [attr.aria-label]="t"
+                          >@for (c of t.split(''); track $index) {<span [class.dig]="c !== ':'" aria-hidden="true">{{ c }}</span>}</b
+                        ></span
+                      >
+                    } @else {
+                      Ya pagué, verificar
+                    }
+                  </button>
+                }
+                @if (proximaRevision(); as t) {
+                  <span class="prox-revision">
+                    <svg class="i" aria-hidden="true"><use href="#i-actualizar" /></svg>
+                    <span
+                      >Revisión automática en
+                      <b [attr.aria-label]="t"
+                        >@for (c of t.split(''); track $index) {<span [class.dig]="c !== ':'" aria-hidden="true">{{ c }}</span>}</b
+                      ></span
+                    >
+                  </span>
+                }
+              </div>
             </div>
           </div>
         </article>

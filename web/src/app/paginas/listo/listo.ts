@@ -75,14 +75,4 @@ export class Listo implements OnInit {
       error: () => undefined, // sin saldo actualizado; el comprobante se muestra igual
     });
   }
-
-  protected otroPago(): void {
-    this.sesion.montoElegido.set(null);
-    void this.router.navigateByUrl('/monto');
-  }
-
-  protected inicio(): void {
-    this.sesion.limpiar();
-    void this.router.navigateByUrl('/');
-  }
 }

@@ -1,15 +1,4 @@
-<section class="portada tramo" aria-labelledby="t-cedula">
-  <div class="deco" aria-hidden="true">
-    <span class="anillo anillo-1"></span>
-    <span class="anillo anillo-2"></span>
-    <span class="anillo anillo-3"></span>
-    <svg class="ondas" viewBox="0 0 100 300" preserveAspectRatio="none">
-      <path d="M72 0 C96 32, 22 62, 46 102 S 92 172, 40 214 S 8 272, 62 300" fill="none" stroke="rgba(5,108,112,.13)" stroke-width="2" vector-effect="non-scaling-stroke"></path>
-      <path d="M90 0 C60 42, 99 84, 76 124 S 18 192, 56 242 S 96 286, 82 300" fill="none" stroke="rgba(255,199,0,.55)" stroke-width="2" vector-effect="non-scaling-stroke"></path>
-      <path d="M8 0 C30 40, 4 90, 22 140 S 2 230, 18 300" fill="none" stroke="rgba(5,108,112,.08)" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
-    </svg>
-  </div>
-
+<section class="portada" aria-labelledby="t-cedula">
   <div class="portada-inner">
     <div class="portada-copy">
       <h1 id="t-cedula" tabindex="-1">Pagos rápidos y <span class="destaque">100% seguros</span></h1>
@@ -47,6 +36,26 @@
 
         @if (errorConsulta(); as msg) {
           <div class="aviso malo" role="alert"><svg class="i"><use href="#i-alerta" /></svg><span>{{ msg }}</span></div>
+          @if (sinCredito()) {
+            <ul class="contacto" aria-label="Canales de atención de Celya">
+              @for (c of contacto; track c.canal) {
+                <li>
+                  <a
+                    class="contacto-item"
+                    [href]="c.href"
+                    [attr.target]="c.externo ? '_blank' : null"
+                    [attr.rel]="c.externo ? 'noopener' : null"
+                  >
+                    <span class="contacto-icono" aria-hidden="true"><svg class="i"><use [attr.href]="'#' + c.icono" /></svg></span>
+                    <span>
+                      <span class="contacto-canal">{{ c.canal }}</span>
+                      <span class="contacto-valor">{{ c.valor }}</span>
+                    </span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
         }
       </div>
 

@@ -16,6 +16,8 @@ export class App {
   private readonly router = inject(Router);
   protected readonly sesion = inject(Sesion);
   protected readonly pasos = PASOS;
+  /** Año del pie, tomado del reloj del navegador. */
+  protected readonly anio = new Date().getFullYear();
 
   private readonly url = toSignal(
     this.router.events.pipe(

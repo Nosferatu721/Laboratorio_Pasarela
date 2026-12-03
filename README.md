@@ -73,10 +73,14 @@ Con `DEUNA_MODE=mock` (por defecto) no se llama a DEUNA: un DEUNA simulado respo
 |---|---|
 | `POST /consulta` `{cedula}` | Resumen de deuda (vencido, próxima cuota, saldo), rango permitido y orden pendiente si la hay. Responde 404 `CREDITO_NO_ENCONTRADO` si la cédula no tiene un crédito activo. |
 | `POST /ordenes` `{cedula, monto}` | Identifica de nuevo al cliente, valida el monto (422 fuera de rango), anula la orden viva anterior y pide el cobro a DEUNA (`DEUNA_FORMAT`, por defecto `"2"`: QR dinámico + enlace, 20 min). Responde 201 con QR y enlace (y código si el formato lo trae), o 502 si DEUNA falla. |
-| `GET /ordenes/{ref}` | Estado para el polling del portal. Si sigue PENDIENTE (≥ 15 s y sin consulta en los últimos 10 s), consulta `/payment/info` como respaldo del webhook. `codigoExpiraEn` marca cuándo vence el código de 6 dígitos (3 min fijos, aunque el QR dure más); con `format "2"` es `null`. El portal llama cada 60 s. |
-| `POST /ordenes/{ref}/verificar` | «Ya pagué»: consulta `/payment/info` de inmediato (máximo una vez cada 3 s) y devuelve también el resultado de la verificación. |
+| `GET /ordenes/{ref}` | Estado para el polling del portal. Si sigue PENDIENTE (≥ 15 s y sin consulta en los últimos 10 s), consulta `/payment/info` como respaldo del webhook. `codigoExpiraEn` marca cuándo vence el código de 6 dígitos (3 min fijos, aunque el QR dure más); con `format "2"` es `null`. El portal llama cada 3 min y deja de hacerlo al vencer el QR. |
+| `POST /ordenes/{ref}/verificar` | «Ya pagué»: consulta `/payment/info` de inmediato (responde `ESPERA` sin consultar si hubo otra consulta a DEUNA, de «verificar» o del polling, en los últimos 30 s; el botón del portal también espera 30 s) y devuelve también el resultado de la verificación. |
 | `POST /webhook/deuna` | Aviso de DEUNA. 401 sin el header `WEBHOOK_HEADER` correcto; 503 si DEUNA no responde al verificar (DEUNA reintenta). |
 | `POST /mock/deuna/pagar` | Solo en modo mock: simula que el cliente pagó en la app y devuelve el payload del webhook. |
+| `GET /docs` | Swagger UI (http://localhost:3100/docs). Carga `swagger-ui-dist` fijo desde jsDelivr con SRI, así que necesita internet. |
+| `GET /openapi.json` | Contrato OpenAPI 3.1 que lee Swagger UI. |
+
+**Swagger** (`src/docs/openapi.ts`): los cuerpos de las peticiones salen de los mismos esquemas de Zod que validan los handlers (`src/handlers/esquemas.ts`), convertidos con `z.toJSONSchema`. Las respuestas están descritas a mano y deben coincidir con `web/src/app/core/modelos.ts`. `test/openapi.test.ts` falla si una ruta de `serverless.yml` no está documentada. Con «Try it out» las peticiones son reales: crear órdenes, el webhook y el mock escriben en la BD del laboratorio. Para el webhook, pon el token en *Authorize* (el nombre del header sale de `WEBHOOK_HEADER`).
 
 **Cómo se confirma un pago** (`src/servicios/confirmacion.ts`): el webhook y el polling llegan a la misma función, `confirmarPago`. No se confía en el aviso: se consulta `/payment/info` y solo se aplica si responde `APPROVED` con la misma transacción, referencia, moneda y monto. La aplicación corre en una sola transacción, con bloqueos en el orden crédito → orden → cuotas. Primero inserta la notificación (`UNIQUE`, para la idempotencia), luego abona las cuotas (interés y después capital), registra el excedente en `devolucion`, cierra el crédito si queda en 0 y escribe en `candado_log`.
 
@@ -154,7 +158,7 @@ cd api && npm run dev      # Lambda en :3100 (mock o sandbox, según .env)
 cd web && npm start        # portal en http://localhost:4200 (proxy /api → :3100)
 ```
 
-Flujo: identificación → monto → pago (QR + enlace, polling cada 60 s que se pausa con la pestaña oculta y consulta al volver, «Ya pagué, verificar») → confirmación con el estado del candado. En modo mock, el pago se simula con `cd api && npm run simular -- <ref>`. En sandbox, se paga en el centro de pruebas de DEUNA.
+Flujo: identificación → monto → pago (QR + enlace, polling cada 3 min que se pausa con la pestaña oculta, consulta al volver y se corta al vencer el QR, «Ya pagué, verificar») → confirmación con el estado del candado. En modo mock, el pago se simula con `cd api && npm run simular -- <ref>`. En sandbox, se paga en el centro de pruebas de DEUNA.
 
 ## Estructura
 
@@ -162,6 +166,6 @@ Flujo: identificación → monto → pago (QR + enlace, polling cada 60 s que se
 db/init/        esquema, semillas y permisos (corren solo con el volumen vacío)
 db/consultas/   consultas de solo lectura
 scripts/        utilidades de la BD y simulador del webhook (simular-webhook.mts)
-api/            Lambda en TypeScript: src/domain (lógica pura), src/lib (BD, HTTP, DEUNA), src/servicios, src/handlers
+api/            Lambda en TypeScript: src/domain (lógica pura), src/lib (BD, HTTP, DEUNA), src/servicios, src/handlers, src/docs (OpenAPI)
 web/            portal Angular 22 (fase 3)
 ```

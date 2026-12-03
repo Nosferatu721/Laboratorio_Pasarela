@@ -1,12 +1,9 @@
-import { z } from 'zod';
 import { hoyEcuador, sqlAIso } from '../domain/fechas';
 import { calcularResumen } from '../domain/resumen';
 import { fila, obtenerPool } from '../lib/db';
 import { HttpError, json, leerJson, manejar, validar } from '../lib/http';
 import { buscarCreditoActivo, cargarCuotas } from '../servicios/creditos';
-import { cedula } from './esquemas';
-
-const cuerpo = z.object({ cedula });
+import { cuerpoConsulta } from './esquemas';
 
 /**
  * POST /consulta { cedula }
@@ -16,7 +13,7 @@ const cuerpo = z.object({ cedula });
 export const handler = manejar(
   'consulta',
   async (event, ctx) => {
-    const datos = validar(cuerpo, leerJson(event));
+    const datos = validar(cuerpoConsulta, leerJson(event));
     ctx.referencia = datos.cedula;
     const pool = obtenerPool();
 

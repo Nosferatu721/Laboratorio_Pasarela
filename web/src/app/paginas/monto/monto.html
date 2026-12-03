@@ -1,33 +1,60 @@
 <section class="contenedor" aria-labelledby="t-monto">
-  <div class="monto-grid">
-    <div class="monto-info">
-      <div>
-        <h1 id="t-monto" tabindex="-1">Hola, {{ c.cliente.nombre }}</h1>
-        <p class="sub">
-          Crédito {{ c.credito.id }}&nbsp;<span class="pt" aria-hidden="true"></span> {{ c.credito.equipo }}
-        </p>
-      </div>
+  <div class="monto-d">
+    <div>
+      <h1 id="t-monto" tabindex="-1">Hola, {{ c.cliente.nombre }}</h1>
+      <p class="sub">
+        Crédito {{ c.credito.id }}&nbsp;<span class="pt" aria-hidden="true"></span> {{ c.credito.equipo }}
+      </p>
+    </div>
 
-      <dl class="lista-res">
-        <div class="fila-r" [class.v]="c.resumen.vencido > 0">
-          <dt>Vencido</dt>
-          <dd>
-            {{ fmt(c.resumen.vencido) }}
-            <small>{{
-              c.resumen.cuotasVencidas
-                ? c.resumen.cuotasVencidas + (c.resumen.cuotasVencidas > 1 ? ' cuotas' : ' cuota')
-                : 'nada vencido'
-            }}</small>
-          </dd>
-        </div>
-        <div class="fila-r">
-          <dt>Próxima cuota</dt>
-          <dd>
-            {{ c.resumen.proximaCuota ? fmt(c.resumen.proximaCuota.valor) : '—' }}
-            <small>{{ c.resumen.proximaCuota ? 'vence el ' + fechaCorta(c.resumen.proximaCuota.fecha) : 'sin cuotas futuras' }}</small>
-          </dd>
-        </div>
-      </dl>
+    <dl class="cinta">
+      <div class="item" [class.v]="c.resumen.vencido > 0">
+        <dt>
+          Vencido{{
+            c.resumen.cuotasVencidas
+              ? ' (' + c.resumen.cuotasVencidas + (c.resumen.cuotasVencidas > 1 ? ' cuotas)' : ' cuota)')
+              : ''
+          }}
+        </dt>
+        <dd>{{ fmt(c.resumen.vencido) }}</dd>
+      </div>
+      <div class="sep" aria-hidden="true"></div>
+      <div class="item">
+        <dt>
+          Próxima cuota ({{ c.resumen.proximaCuota ? 'vence el ' + fechaCorta(c.resumen.proximaCuota.fecha) : 'sin cuotas futuras' }})
+        </dt>
+        <dd>{{ c.resumen.proximaCuota ? fmt(c.resumen.proximaCuota.valor) : '—' }}</dd>
+      </div>
+    </dl>
+
+    <form class="hero-box" novalidate (submit)="$event.preventDefault(); generar(valorInput)">
+      <label class="hero-lbl" for="valor-pagar">¿Cuánto quieres pagar?</label>
+      <div class="hero-inp" [class.invalido]="error()">
+        <span aria-hidden="true">$</span>
+        <input
+          #valorInput
+          id="valor-pagar"
+          name="valor"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="0,00"
+          [value]="texto()"
+          (input)="escribir(valorInput)"
+          [attr.aria-invalid]="error() ? 'true' : 'false'"
+          [attr.aria-describedby]="error() ? 'rango-ayuda valor-error' : 'rango-ayuda'"
+        />
+      </div>
+      <p class="rango-ayuda" id="rango-ayuda">
+        @if (saldoBajo) {
+          Valor permitido: desde {{ fmt(c.rango.minimo) }} hasta {{ fmt(c.rango.maximo) }}
+        } @else {
+          Mínimo {{ fmt(c.rango.minimo) }}&nbsp;<span class="pt" aria-hidden="true"></span> Máximo
+          {{ fmt(c.rango.maximo) }}
+        }
+      </p>
+      @if (error(); as msg) {
+        <p class="error" id="valor-error" role="alert"><svg class="i"><use href="#i-alerta" /></svg><span>{{ msg }}</span></p>
+      }
 
       @if (saldoBajo) {
         <div class="aviso">
@@ -53,48 +80,14 @@
           >
         </div>
       }
-    </div>
 
-    <section class="monto-card" aria-labelledby="t-tu-pago">
-      <h2 id="t-tu-pago">Tu pago</h2>
-      <form class="monto-form" novalidate (submit)="$event.preventDefault(); generar(valorInput)">
-        <div class="campo-monto">
-          <label for="valor-pagar">Valor a pagar</label>
-          <div class="dinero-box" [class.invalido]="error()">
-            <span class="simb" aria-hidden="true">$</span>
-            <input
-              #valorInput
-              id="valor-pagar"
-              name="valor"
-              inputmode="decimal"
-              autocomplete="off"
-              placeholder="0,00"
-              [value]="texto()"
-              (input)="escribir(valorInput)"
-              [attr.aria-invalid]="error() ? 'true' : 'false'"
-              [attr.aria-describedby]="error() ? 'rango-ayuda valor-error' : 'rango-ayuda'"
-            />
-            <span class="moneda" aria-hidden="true">USD</span>
-          </div>
-          <p class="rango-ayuda" id="rango-ayuda">
-            @if (saldoBajo) {
-              Valor permitido: desde {{ fmt(c.rango.minimo) }} hasta {{ fmt(c.rango.maximo) }}
-            } @else {
-              Mínimo {{ fmt(c.rango.minimo) }}&nbsp;<span class="pt" aria-hidden="true"></span> Máximo
-              {{ fmt(c.rango.maximo) }}
-            }
-          </p>
-          @if (error(); as msg) {
-            <p class="error" id="valor-error" role="alert"><svg class="i"><use href="#i-alerta" /></svg><span>{{ msg }}</span></p>
-          }
+      @if (errorServidor(); as msg) {
+        <div class="aviso malo" role="alert">
+          <svg class="i"><use href="#i-alerta" /></svg><span>{{ msg }}</span>
         </div>
+      }
 
-        @if (errorServidor(); as msg) {
-          <div class="aviso malo" role="alert">
-            <svg class="i"><use href="#i-alerta" /></svg><span>{{ msg }}</span>
-          </div>
-        }
-
+      <div class="pie-d">
         <button class="btn ancho" type="submit" [disabled]="creando()">
           @if (creando()) {
             <span class="giro"></span>Generando…
@@ -102,11 +95,10 @@
             Generar QR de pago
           }
         </button>
-
-        <button type="button" class="btn-texto monto-volver" (click)="cambiarDatos()">
+        <button type="button" class="btn-texto" (click)="cambiarDatos()">
           <svg class="i" style="width: 18px; height: 18px"><use href="#i-atras" /></svg>Cambiar datos
         </button>
-      </form>
-    </section>
+      </div>
+    </form>
   </div>
 </section>

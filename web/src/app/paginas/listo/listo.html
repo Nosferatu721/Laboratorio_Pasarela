@@ -27,6 +27,9 @@
               <div><dt>Equipo</dt><dd>{{ antes.credito.equipo }}</dd></div>
             }
             <div><dt>Referencia Celya</dt><dd class="ref">{{ o.referencia }}</dd></div>
+            @if (o.numeroTransferencia) {
+              <div><dt>Transferencia DEUNA</dt><dd class="ref">{{ o.numeroTransferencia }}</dd></div>
+            }
             @if (o.deunaTransactionId) {
               <div><dt>Transacción DEUNA</dt><dd class="ref">{{ o.deunaTransactionId.slice(0, 8) }}</dd></div>
             }
@@ -63,61 +66,6 @@
       </article>
 
       <div class="acciones"><a class="btn sec" routerLink="/" style="text-decoration: none">Volver al inicio</a></div>
-    } @else if (orden(); as o) {
-      <h1 id="t-listo" tabindex="-1">Pago aplicado</h1>
-      <p class="sub">Recibimos {{ fmt(o.monto) }} y lo aplicamos a tu crédito.</p>
-
-      @if (candado(); as k) {
-        @if (k.tipo === 'liberado') {
-          <div class="candado">
-            <svg class="i"><use href="#i-cel-libre" /></svg>
-            <div><b>Tu {{ equipo }} quedó liberad{{ o_a }}</b><span>Cancelaste el crédito. Ya no tiene candado.</span></div>
-          </div>
-        } @else if (k.tipo === 'habilitado') {
-          <div class="candado">
-            <svg class="i"><use href="#i-cel-abierto" /></svg>
-            <div>
-              <b>Tu {{ equipo }} sigue habilitad{{ o_a }} hasta el {{ k.hasta }}</b>
-              <span>Es la fecha de tu siguiente cuota pendiente.</span>
-            </div>
-          </div>
-        } @else {
-          <div class="candado malo">
-            <svg class="i"><use href="#i-cel-alerta" /></svg>
-            <div>
-              <b>{{ k.monto !== null ? 'Aún tienes ' + fmt(k.monto) + ' vencido' : 'Aún tienes cuotas vencidas' }}</b>
-              <span>Paga lo vencido para que tu {{ equipo }} siga habilitad{{ o_a }}.</span>
-            </div>
-          </div>
-        }
-      }
-
-      <div class="panel" style="margin-top: 20px">
-        <h2>Comprobante</h2>
-        <dl class="detalle">
-          <div><dt>Valor pagado</dt><dd>{{ fmt(o.monto) }}</dd></div>
-          @if (o.aplicadaEn) {
-            <div><dt>Fecha</dt><dd>{{ fechaLarga(o.aplicadaEn) }}</dd></div>
-          }
-          @if (antes) {
-            <div><dt>Equipo</dt><dd>{{ antes.credito.equipo }}</dd></div>
-          }
-          <div><dt>Referencia Celya</dt><dd class="ref">{{ o.referencia }}</dd></div>
-          @if (o.deunaTransactionId) {
-            <div><dt>Transacción DEUNA</dt><dd class="ref">{{ o.deunaTransactionId.slice(0, 8) }}</dd></div>
-          }
-          @if (saldoPendiente() !== null) {
-            <div><dt>Saldo pendiente</dt><dd>{{ fmt(saldoPendiente()!) }}</dd></div>
-          }
-        </dl>
-      </div>
-
-      <div class="acciones">
-        @if (despues() && despues()!.resumen.saldoTotal > 0) {
-          <button class="btn" type="button" (click)="otroPago()">Hacer otro pago</button>
-        }
-        <button class="btn sec" type="button" (click)="inicio()">Volver al inicio</button>
-      </div>
     } @else {
       <h1 id="t-listo" tabindex="-1" class="sr">Cargando tu pago</h1>
       <div class="pantalla-carga" role="status"><span class="giro"></span>Cargando tu comprobante…</div>
